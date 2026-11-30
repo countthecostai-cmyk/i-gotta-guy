@@ -178,7 +178,7 @@ export default async function HomePage() {
           </div>
 
           <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {FEATURED_SERVICES.map((service) => {
+            {FEATURED_SERVICES.slice(0, 5).map((service) => {
               const Icon = SERVICE_ICONS[service.icon];
               return (
                 <Link

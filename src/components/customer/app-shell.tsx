@@ -31,7 +31,7 @@ export function AppShell({
       <header className="sticky top-0 z-40 border-b border-line bg-paper/95 backdrop-blur supports-[backdrop-filter]:bg-paper/80">
         <div className="mx-auto flex h-16 max-w-3xl items-center justify-between px-4">
           <Link href="/app">
-            <Wordmark textClassName="text-lg" />
+            <Wordmark />
           </Link>
           <div className="flex items-center gap-1">
             <nav className="hidden items-center gap-1 md:flex">

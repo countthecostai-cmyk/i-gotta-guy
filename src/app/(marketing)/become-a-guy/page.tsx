@@ -65,7 +65,7 @@ export default function BecomeAGuyPage() {
       <section className="border-b border-line bg-trust-light/40">
         <div className="mx-auto max-w-3xl px-4 py-16 text-center sm:px-6 lg:px-8">
           <Badge variant="trust">For Guys</Badge>
-          <h1 className="mt-4 font-display text-4xl font-extrabold tracking-tight text-ink sm:text-5xl">
+          <h1 className="mt-4 font-poster text-5xl font-black leading-[0.95] text-ink sm:text-6xl">
             Turn what you&rsquo;re good at into steady work.
           </h1>
           <p className="mt-4 text-lg text-ink-soft">
@@ -85,7 +85,7 @@ export default function BecomeAGuyPage() {
 
       <section className="border-b border-line bg-paper">
         <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:px-8">
-          <h2 className="font-display text-3xl font-bold text-ink">Why Guys work with us</h2>
+          <h2 className="font-poster text-4xl font-black text-ink sm:text-5xl">Why Guys work with us</h2>
           <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
             {BENEFITS.map((b) => (
               <div key={b.title} className="rounded-2xl border border-line bg-paper-raised p-5">
@@ -100,7 +100,7 @@ export default function BecomeAGuyPage() {
 
       <section className="border-b border-line bg-paper-raised">
         <div className="mx-auto max-w-5xl px-4 py-16 sm:px-6 lg:px-8">
-          <h2 className="font-display text-3xl font-bold text-ink">Getting started</h2>
+          <h2 className="font-poster text-4xl font-black text-ink sm:text-5xl">Getting started</h2>
           <ol className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
             {STEPS.map((step, i) => (
               <li key={step.title} className="rounded-2xl border border-line bg-paper p-5">
@@ -120,7 +120,7 @@ export default function BecomeAGuyPage() {
 
       <section className="border-b border-line bg-paper">
         <div className="mx-auto max-w-4xl px-4 py-16 sm:px-6 lg:px-8">
-          <h2 className="font-display text-3xl font-bold text-ink">What we look for</h2>
+          <h2 className="font-poster text-4xl font-black text-ink sm:text-5xl">What we look for</h2>
           <ul className="mt-6 grid gap-3 sm:grid-cols-2">
             {[
               "Reliable — you show up when you say you will",
@@ -147,7 +147,7 @@ export default function BecomeAGuyPage() {
 
       <section className="bg-paper-raised">
         <div className="mx-auto max-w-3xl px-4 py-16 sm:px-6 lg:px-8">
-          <h2 className="font-display text-3xl font-bold text-ink">Questions from Guys</h2>
+          <h2 className="font-poster text-4xl font-black text-ink sm:text-5xl">Questions from Guys</h2>
           <div className="mt-8 space-y-3">
             {FAQS.filter((f) => f.question.toLowerCase().includes("guy") || f.question.toLowerCase().includes("pay")).map(
               (faq) => (

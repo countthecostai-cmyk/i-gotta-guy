@@ -39,7 +39,7 @@ export default async function GuyLayout({ children }: { children: React.ReactNod
       <header className="sticky top-0 z-30 border-b border-line bg-paper/95 backdrop-blur">
         <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
           <Link href="/guy">
-            <Wordmark textClassName="text-lg" />
+            <Wordmark />
           </Link>
 
           <GuyDesktopNav items={navItems} />

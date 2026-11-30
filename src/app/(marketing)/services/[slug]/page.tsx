@@ -95,7 +95,7 @@ export default async function ServiceDetailPage({ params }: { params: Promise<Pa
             {service.service_categories.name}
           </Link>
         )}
-        <h1 className="mt-2 font-display text-4xl font-extrabold tracking-tight text-ink">
+        <h1 className="mt-2 font-poster text-5xl font-black leading-[0.95] text-ink sm:text-6xl">
           {service.name}
         </h1>
         <p className="mt-3 text-lg text-ink-soft">{service.description || service.short_description}</p>

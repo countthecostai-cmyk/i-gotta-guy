@@ -1,34 +1,36 @@
-import { LOGO_DATA_URL } from "@/lib/brand/logo-data";
 import { cn } from "@/lib/utils";
 
 /**
- * The real I Gotta Guy Lawn Service logo (the palm-tree-over-grass circular
- * badge from Andre's flyer) — see src/lib/brand/logo-data.ts for why this is
- * an inlined data URI rather than a file under public/. This is the one
- * piece of visual brand identity used everywhere the plain site name used
- * to render as bare text.
+ * The I Gotta Guy Lawn Service badge (black disc, palm tree, "GUY" in
+ * sun-to-grass gradient), redrawn as a crisp vector from the hat/flyer
+ * artwork. Lives at public/brand/igg-badge.svg; PNG renders of it are under
+ * public/icons and public/brand.
  */
 export function BrandIcon({ className }: { className?: string }) {
   return (
-    // eslint-disable-next-line @next/next/no-img-element -- data URI, not a static asset next/image can optimize
-    <img src={LOGO_DATA_URL} alt="I Gotta Guy" className={cn("inline-block shrink-0 object-contain", className)} />
+    // eslint-disable-next-line @next/next/no-img-element -- small static SVG; next/image adds nothing here
+    <img
+      src="/brand/igg-badge.svg"
+      alt="I Gotta Guy Lawn Service"
+      width={512}
+      height={512}
+      className={cn("inline-block shrink-0 object-contain", className)}
+    />
   );
 }
 
 /**
- * The site wordmark. The logo artwork already spells out "I Gotta Guy" (and
- * "Lawn Service"), so by default this renders the logo alone — adding a
- * second, separate text label next to it would just duplicate what the
- * badge already says. Pass `showText` to also render a plain-text label
- * (useful for places like the footer where a secondary line of copy sits
- * right below it anyway).
+ * Site wordmark: the badge plus a condensed "I GOTTA GUY" lockup. At header
+ * size the badge's own lettering is too small to read, so the text lockup
+ * carries the name and the badge carries the look. Pass `showText={false}`
+ * for badge-only placements.
  */
 export function Wordmark({
   className,
   textClassName,
   iconClassName,
   showIcon = true,
-  showText = false,
+  showText = true,
 }: {
   className?: string;
   textClassName?: string;
@@ -37,14 +39,20 @@ export function Wordmark({
   showText?: boolean;
 }) {
   return (
-    <span className={cn("inline-flex items-center gap-2", className)}>
-      {showIcon && <BrandIcon className={cn("h-10 w-10", iconClassName)} />}
-      {showText && (
-        <span className={cn("font-display font-extrabold tracking-tight text-ink", textClassName)}>
-          I Gotta <span className="text-brand">Guy</span>
+    <span className={cn("inline-flex items-center gap-2.5", className)}>
+      {showIcon && <BrandIcon className={cn("h-10 w-10 drop-shadow-[0_0_12px_rgba(168,224,74,0.25)]", iconClassName)} />}
+      {showText ? (
+        <span className="flex flex-col leading-none">
+          <span className={cn("font-poster text-xl font-extrabold tracking-wide text-ink", textClassName)}>
+            I Gotta <span className="text-grass">Guy</span>
+          </span>
+          <span className="mt-0.5 font-poster text-[10px] font-semibold tracking-[0.28em] text-ink-soft">
+            Lawn Service
+          </span>
         </span>
+      ) : (
+        <span className="sr-only">I Gotta Guy</span>
       )}
-      {!showText && <span className="sr-only">I Gotta Guy</span>}
     </span>
   );
 }

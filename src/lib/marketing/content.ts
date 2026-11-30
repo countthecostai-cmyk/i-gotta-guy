@@ -43,24 +43,29 @@ export const FAQS: { question: string; answer: string }[] = [
   },
 ];
 
+/**
+ * Sample reviews only: they illustrate the experience and are always shown
+ * with a "Sample" label. Swap in real, permissioned customer reviews here
+ * once jobs are being rated.
+ */
 export const TESTIMONIALS: { quote: string; name: string; detail: string }[] = [
   {
     quote:
-      "I needed my dryer vent cleared before it turned into a real problem. Booked it in a couple minutes and someone was out the next day.",
-    name: "Placeholder review",
-    detail: "Customer · Lawn & Yard, Cleaning",
+      "Yard was way overgrown after a rainy couple of weeks. Booked it on my phone at lunch and it was cut and edged the next day.",
+    name: "Sample review",
+    detail: "Customer · Lawn Mowing",
   },
   {
     quote:
       "I like that I know the price before anyone shows up. No surprises, no upselling at the door.",
-    name: "Placeholder review",
-    detail: "Customer · Handyman",
+    name: "Sample review",
+    detail: "Customer · Yard Cleanup",
   },
   {
     quote:
-      "As a Guy, I get to set my own service area and availability. Jobs come in, I accept what fits my schedule, and payouts are straightforward.",
-    name: "Placeholder review",
-    detail: "Guy · Junk Removal, Moving Help",
+      "As a Guy, I pick my own area and hours. Jobs come in, I take what fits, and getting paid is simple.",
+    name: "Sample review",
+    detail: "Guy · Lawn & Yard",
   },
 ];
 
@@ -81,4 +86,38 @@ export const HOW_IT_WORKS_STEPS: { title: string; description: string }[] = [
     title: "It gets done — you pay when it's done",
     description: "Your Guy completes the work, you review the job, and payment (plus tip, if you'd like) is handled securely.",
   },
+];
+
+/**
+ * Lawn-first service highlights for the home page. Names and slugs mirror
+ * the seeded catalog (supabase/migrations/0003 + 0019), so each card links
+ * to that service's real page. No prices here on purpose: real prices come
+ * from the live catalog in the app.
+ */
+export const FEATURED_SERVICES: {
+  name: string;
+  slug: string;
+  blurb: string;
+  icon: "mow" | "leaf" | "tree" | "spray" | "truck" | "wrench";
+  featured?: boolean;
+}[] = [
+  { name: "Lawn Mowing", slug: "lawn-mowing", blurb: "Mow, edge, and blow off. Clean lines every visit.", icon: "mow", featured: true },
+  { name: "Yard Cleanup", slug: "yard-cleanup", blurb: "Leaves, debris, and overgrowth, gone.", icon: "leaf" },
+  { name: "Tree Trimming", slug: "tree-trimming", blurb: "Trim, shape, or take down branches.", icon: "tree" },
+  { name: "Pressure Washing", slug: "pressure-washing", blurb: "Driveways, siding, and patios like new.", icon: "spray" },
+  { name: "Junk Removal", slug: "junk-removal", blurb: "Haul it away, no questions asked.", icon: "truck" },
+  { name: "General Handyman", slug: "general-handyman", blurb: "Small repairs and fixes around the house.", icon: "wrench" },
+];
+
+export const MARQUEE_ITEMS = [
+  "Lawn mowing",
+  "Edging",
+  "Yard cleanup",
+  "Tree trimming",
+  "Pressure washing",
+  "Junk removal",
+  "Hauling",
+  "Handyman",
+  "Moving help",
+  "Painting",
 ];

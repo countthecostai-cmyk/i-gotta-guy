@@ -7,7 +7,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
       <header className="border-b border-line">
         <div className="mx-auto flex h-16 max-w-7xl items-center px-4 sm:px-6 lg:px-8">
           <Link href="/">
-            <Wordmark textClassName="text-lg" />
+            <Wordmark />
           </Link>
         </div>
       </header>

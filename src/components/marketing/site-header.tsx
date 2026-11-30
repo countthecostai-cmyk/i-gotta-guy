@@ -30,28 +30,28 @@ export async function SiteHeader() {
   const isSignedIn = await getIsSignedIn();
 
   return (
-    <header className="sticky top-0 z-40 border-b border-line bg-paper/95 backdrop-blur">
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
-        <Link href="/">
-          <Wordmark textClassName="text-lg" />
+    <header className="sticky top-0 z-40 border-b border-white/5 bg-paper/80 backdrop-blur-xl">
+      <div className="mx-auto flex h-[68px] max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
+        <Link href="/" aria-label="I Gotta Guy home">
+          <Wordmark />
         </Link>
 
-        <nav className="hidden items-center gap-1 md:flex" aria-label="Primary">
+        <nav className="hidden items-center gap-1 lg:flex" aria-label="Primary">
           {NAV_LINKS.map((link) => (
             <Link
               key={link.href}
               href={link.href}
-              className="tap-target rounded-full px-3 py-2 text-sm font-medium text-ink-soft transition-colors hover:bg-ink/5 hover:text-ink"
+              className="tap-target rounded-full px-3.5 py-2 text-sm font-medium text-ink-soft transition-colors hover:bg-ink/5 hover:text-ink"
             >
               {link.label}
             </Link>
           ))}
         </nav>
 
-        <div className="hidden items-center gap-2 md:flex">
+        <div className="hidden items-center gap-2 lg:flex">
           {isSignedIn ? (
             <LinkButton href="/app" variant="primary" size="sm">
-              Go to my account
+              Open the app
             </LinkButton>
           ) : (
             <>
@@ -59,7 +59,7 @@ export async function SiteHeader() {
                 Log in
               </LinkButton>
               <LinkButton href="/signup" variant="primary" size="sm">
-                Get Started
+                Book a mow
               </LinkButton>
             </>
           )}

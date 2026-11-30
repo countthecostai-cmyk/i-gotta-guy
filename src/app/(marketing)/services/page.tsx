@@ -2,7 +2,10 @@ import type { Metadata } from "next";
 import { CategoryIcon } from "@/components/marketing/category-icon";
 import { ServiceCard } from "@/components/marketing/service-card";
 import { LinkButton } from "@/components/marketing/link-button";
-import { EmptyState, ErrorState } from "@/components/ui/primitives";
+import { EmptyState } from "@/components/ui/primitives";
+import { FEATURED_SERVICES } from "@/lib/marketing/content";
+import { ArrowRight } from "lucide-react";
+import Link from "next/link";
 import { getActiveServices, getActiveCategories, type CatalogService } from "@/lib/marketing/catalog";
 
 export const metadata: Metadata = {
@@ -38,7 +41,7 @@ export default async function ServicesPage() {
   return (
     <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
       <div className="max-w-2xl">
-        <h1 className="font-display text-4xl font-extrabold tracking-tight text-ink">
+        <h1 className="font-poster text-5xl font-black leading-[0.95] text-ink sm:text-6xl">
           All services
         </h1>
         <p className="mt-3 text-lg text-ink-soft">
@@ -54,13 +57,32 @@ export default async function ServicesPage() {
             description="We're finishing setup — check back shortly, or sign up now and we'll notify you as soon as services are ready to request in your area."
             action={<LinkButton href="/signup">Notify me</LinkButton>}
           />
-        ) : servicesError || categoriesError ? (
-          <ErrorState message={servicesError ?? categoriesError ?? "Something went wrong loading services."} />
-        ) : !hasContent ? (
-          <EmptyState
-            title="No services available yet"
-            description="We're adding services soon. Check back shortly."
-          />
+        ) : servicesError || categoriesError || !hasContent ? (
+          // Live catalog unavailable: still show what we handle instead of
+          // an error box. Prices are deliberately left to the live catalog.
+          <div>
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {FEATURED_SERVICES.map((s) => (
+                <Link
+                  key={s.slug}
+                  href="/signup"
+                  className="group rounded-3xl border border-line bg-paper-raised p-6 transition hover:-translate-y-0.5 hover:border-brand/40"
+                >
+                  <h2 className="font-poster text-2xl font-extrabold text-ink group-hover:text-brand-dark">
+                    {s.name}
+                  </h2>
+                  <p className="mt-1 text-sm text-ink-soft">{s.blurb}</p>
+                  <span className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-brand">
+                    Get a price
+                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                  </span>
+                </Link>
+              ))}
+            </div>
+            <p className="mt-6 text-sm text-ink-soft">
+              Live prices show in the app when you request a job.
+            </p>
+          </div>
         ) : (
           <div className="space-y-14">
             {Array.from(grouped.values())
@@ -71,7 +93,7 @@ export default async function ServicesPage() {
                     <span className="flex h-9 w-9 items-center justify-center rounded-full bg-brand-light text-brand-dark">
                       <CategoryIcon icon={group.icon} />
                     </span>
-                    <h2 className="font-display text-2xl font-bold text-ink">{group.name}</h2>
+                    <h2 className="font-poster text-3xl font-extrabold text-ink">{group.name}</h2>
                   </div>
                   <div className="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
                     {group.services.map((service) => (

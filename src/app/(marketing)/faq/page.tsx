@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 export default function FaqPage() {
   return (
     <div className="mx-auto max-w-3xl px-4 py-14 sm:px-6 lg:px-8">
-      <h1 className="font-display text-4xl font-extrabold tracking-tight text-ink">
+      <h1 className="font-poster text-5xl font-black leading-[0.95] text-ink sm:text-6xl">
         Frequently asked questions
       </h1>
       <p className="mt-3 text-lg text-ink-soft">

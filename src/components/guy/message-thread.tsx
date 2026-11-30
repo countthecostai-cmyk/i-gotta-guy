@@ -59,11 +59,11 @@ export function MessageThread({
                 <div
                   className={cn(
                     "max-w-[80%] rounded-2xl px-3.5 py-2 text-sm",
-                    mine ? "bg-brand text-white" : "bg-ink/5 text-ink",
+                    mine ? "bg-brand text-on-brand" : "bg-ink/5 text-ink",
                   )}
                 >
                   <p className="whitespace-pre-wrap break-words">{m.body}</p>
-                  <p className={cn("mt-1 text-[10px]", mine ? "text-white/70" : "text-ink-soft")}>
+                  <p className={cn("mt-1 text-[10px]", mine ? "text-on-brand/70" : "text-ink-soft")}>
                     {formatDateTime(m.created_at)}
                   </p>
                 </div>

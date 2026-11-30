@@ -30,7 +30,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     <div className="flex min-h-screen bg-paper">
       <aside className="hidden w-64 shrink-0 flex-col border-r border-line bg-paper-raised md:flex">
         <Link href="/admin" className="flex items-center gap-2 border-b border-line px-5 py-5">
-          <Wordmark textClassName="text-lg" />
+          <Wordmark />
         </Link>
         <div className="flex-1 overflow-y-auto">
           <AdminSidebar badges={badges} />

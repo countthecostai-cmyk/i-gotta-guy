@@ -15,7 +15,7 @@ export function AuthCard({
 }) {
   return (
     <Card className="p-6 sm:p-8">
-      <h1 className="font-display text-2xl font-bold text-ink">{title}</h1>
+      <h1 className="font-poster text-4xl font-black leading-none text-ink">{title}</h1>
       {subtitle && <p className="mt-1.5 text-sm text-ink-soft">{subtitle}</p>}
       <div className="mt-6">{children}</div>
       {footer && <div className="mt-6 border-t border-line pt-5 text-center text-sm">{footer}</div>}
@@ -58,7 +58,7 @@ export function RolePicker({ active }: { active: "customer" | "guy" }) {
         aria-selected={active === "customer"}
         className={
           "tap-target flex items-center justify-center rounded-full px-3 py-2 transition-colors " +
-          (active === "customer" ? "bg-brand text-white" : "text-ink-soft hover:text-ink")
+          (active === "customer" ? "bg-brand text-on-brand" : "text-ink-soft hover:text-ink")
         }
       >
         Get something done

@@ -80,11 +80,11 @@ export function MessageThread({
               <div
                 className={cn(
                   "max-w-[80%] rounded-2xl px-3.5 py-2 text-sm",
-                  mine ? "bg-brand text-white" : "bg-paper-raised border border-line text-ink",
+                  mine ? "bg-brand text-on-brand" : "bg-paper-raised border border-line text-ink",
                 )}
               >
                 <p>{m.body}</p>
-                <p className={cn("mt-1 text-[11px]", mine ? "text-white/70" : "text-ink-soft/70")}>
+                <p className={cn("mt-1 text-[11px]", mine ? "text-on-brand/70" : "text-ink-soft/70")}>
                   {formatRelativeTime(m.created_at)}
                 </p>
               </div>

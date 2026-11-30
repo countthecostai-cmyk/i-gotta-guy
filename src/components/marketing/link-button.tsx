@@ -12,11 +12,11 @@ const linkButtonVariants = cva(
   {
     variants: {
       variant: {
-        primary: "bg-brand text-white hover:bg-brand-dark shadow-sm",
+        primary: "bg-brand text-on-brand font-semibold hover:bg-brand-dark shadow-[0_6px_24px_-8px_rgba(168,224,74,0.6)]",
         secondary: "bg-ink text-paper hover:bg-ink/90",
         outline: "border border-line bg-transparent text-ink hover:bg-ink/5",
         ghost: "text-ink hover:bg-ink/5",
-        trust: "bg-trust text-white hover:bg-trust-dark",
+        trust: "bg-trust text-white hover:bg-trust/85",
       },
       size: {
         sm: "h-9 px-4 text-sm",

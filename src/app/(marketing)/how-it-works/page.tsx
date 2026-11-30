@@ -55,7 +55,7 @@ export default function HowItWorksPage() {
       <section className="border-b border-line bg-paper-raised">
         <div className="mx-auto max-w-3xl px-4 py-16 text-center sm:px-6 lg:px-8">
           <Badge variant="brand">How it works</Badge>
-          <h1 className="mt-4 font-display text-4xl font-extrabold tracking-tight text-ink">
+          <h1 className="mt-4 font-poster text-5xl font-black leading-[0.95] text-ink sm:text-6xl">
             From &ldquo;I need something done&rdquo; to done.
           </h1>
           <p className="mt-4 text-lg text-ink-soft">
@@ -67,7 +67,7 @@ export default function HowItWorksPage() {
 
       <section className="border-b border-line bg-paper">
         <div className="mx-auto max-w-5xl px-4 py-16 sm:px-6 lg:px-8">
-          <h2 className="font-display text-2xl font-bold text-ink">For customers</h2>
+          <h2 className="font-poster text-3xl font-extrabold text-ink">For customers</h2>
           <ol className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {CUSTOMER_STEPS.map((step, i) => (
               <li key={step.title} className="rounded-2xl border border-line bg-paper-raised p-5">
@@ -92,7 +92,7 @@ export default function HowItWorksPage() {
 
       <section className="bg-trust-light/40">
         <div className="mx-auto max-w-5xl px-4 py-16 sm:px-6 lg:px-8">
-          <h2 className="font-display text-2xl font-bold text-ink">For Guys</h2>
+          <h2 className="font-poster text-3xl font-extrabold text-ink">For Guys</h2>
           <p className="mt-3 max-w-2xl text-ink-soft">
             Apply, build your profile, and choose which services you offer and where. Jobs come
             to you based on your service area and availability — accept what fits your schedule,

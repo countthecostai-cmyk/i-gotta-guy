@@ -32,7 +32,7 @@ export function MobileNav({ isSignedIn }: { isSignedIn: boolean }) {
   }, [open]);
 
   return (
-    <div className="md:hidden">
+    <div className="lg:hidden">
       <button
         type="button"
         onClick={() => setOpen(true)}
@@ -46,13 +46,13 @@ export function MobileNav({ isSignedIn }: { isSignedIn: boolean }) {
       {open && (
         <div className="fixed inset-0 z-50 flex">
           <div
-            className="fixed inset-0 bg-ink/40"
+            className="fixed inset-0 bg-black/70"
             onClick={() => setOpen(false)}
             aria-hidden="true"
           />
-          <div className="relative ml-auto flex h-full w-full max-w-xs flex-col bg-paper-raised p-6 shadow-xl">
+          <div className="relative ml-auto flex h-full w-full max-w-xs flex-col border-l border-line bg-paper-raised p-6 shadow-xl">
             <div className="flex items-center justify-between">
-              <Wordmark textClassName="text-lg" />
+              <Wordmark />
               <button
                 type="button"
                 onClick={() => setOpen(false)}
@@ -69,7 +69,7 @@ export function MobileNav({ isSignedIn }: { isSignedIn: boolean }) {
                   key={link.href}
                   href={link.href}
                   onClick={() => setOpen(false)}
-                  className="tap-target flex items-center rounded-xl px-3 py-3 text-[15px] font-medium text-ink hover:bg-ink/5"
+                  className="tap-target flex items-center rounded-xl px-3 py-3 font-poster text-2xl font-extrabold text-ink hover:bg-ink/5 hover:text-brand"
                 >
                   {link.label}
                 </Link>
@@ -79,12 +79,12 @@ export function MobileNav({ isSignedIn }: { isSignedIn: boolean }) {
             <div className="mt-auto flex flex-col gap-3 pt-8">
               {isSignedIn ? (
                 <LinkButton variant="primary" size="lg" className="w-full" href="/app" onClick={() => setOpen(false)}>
-                  Go to my account
+                  Open the app
                 </LinkButton>
               ) : (
                 <>
                   <LinkButton variant="primary" size="lg" className="w-full" href="/signup" onClick={() => setOpen(false)}>
-                    Get Started
+                    Book a mow
                   </LinkButton>
                   <LinkButton variant="outline" size="lg" className="w-full" href="/login" onClick={() => setOpen(false)}>
                     Log in

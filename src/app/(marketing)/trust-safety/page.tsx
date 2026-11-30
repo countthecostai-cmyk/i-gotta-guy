@@ -56,7 +56,7 @@ export default function TrustSafetyPage() {
       <section className="border-b border-line bg-trust-light/40">
         <div className="mx-auto max-w-3xl px-4 py-16 text-center sm:px-6 lg:px-8">
           <Badge variant="trust">Trust & Safety</Badge>
-          <h1 className="mt-4 font-display text-4xl font-extrabold tracking-tight text-ink sm:text-5xl">
+          <h1 className="mt-4 font-poster text-5xl font-black leading-[0.95] text-ink sm:text-6xl">
             Trust isn&rsquo;t a feature. It&rsquo;s how we&rsquo;re built.
           </h1>
           <p className="mt-4 text-lg text-ink-soft">
@@ -82,7 +82,7 @@ export default function TrustSafetyPage() {
 
       <section className="border-b border-line bg-paper-raised">
         <div className="mx-auto max-w-3xl px-4 py-16 sm:px-6 lg:px-8">
-          <h2 className="font-display text-2xl font-bold text-ink">An honest note on verification</h2>
+          <h2 className="font-poster text-3xl font-extrabold text-ink">An honest note on verification</h2>
           <p className="mt-4 text-ink-soft">
             We take it seriously when we say a Guy is &ldquo;verified.&rdquo; Verification status on a
             profile — identity verification, background-check status — only ever reflects what
@@ -99,7 +99,7 @@ export default function TrustSafetyPage() {
 
       <section className="bg-paper">
         <div className="mx-auto max-w-3xl px-4 py-16 text-center sm:px-6 lg:px-8">
-          <h2 className="font-display text-2xl font-bold text-ink">Something feels off?</h2>
+          <h2 className="font-poster text-3xl font-extrabold text-ink">Something feels off?</h2>
           <p className="mt-2 text-ink-soft">
             Report a concern any time from a job in your account, or reach out and we&rsquo;ll help.
           </p>

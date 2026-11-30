@@ -1,33 +1,45 @@
 @import "tailwindcss";
 
 :root {
-  /* Brand — I Gotta Guy Lawn Service: fresh-cut grass green, confident and
-     local. Matches the logo/flyer's green-on-white lawn-care identity
-     rather than a generic SaaS palette. Two greens do double duty, same
-     as the logo's own bright-blade / deep-shadow treatment: --color-brand
-     is the lively "fresh grass" green used for primary actions, and
-     --color-trust is a near-black pine green used for trust/secondary
-     accents, so the two never get confused even though both are green. */
-  --color-ink: #152318;
-  --color-ink-soft: #4b5a4e;
-  --color-paper: #f6faf5;
-  --color-paper-raised: #ffffff;
-  --color-line: #dce7dc;
+  /* Brand — I Gotta Guy Lawn Service, taken from the hat badge: a black
+     base, tropical palm greens, and the lime-to-yellow glow of the "GUY"
+     lettering. The whole product runs on this dark palette (marketing
+     site, customer app, Guy app, admin), so every token below is tuned for
+     light-on-dark.
 
-  --color-brand: #2e9a42;
-  --color-brand-dark: #1f7730;
-  --color-brand-light: #e3f6e4;
+     Naming kept from the original light theme so no component had to
+     change its class names:
+       ink / ink-soft      → foreground text (now light)
+       paper / paper-raised → page and card surfaces (now near-black)
+       brand               → lime "GUY" green — primary actions
+       brand-dark          → brighter lime — hover state and brand text
+       brand-light         → deep green tint behind brand text/badges
+       on-brand            → text that sits ON a brand-filled surface
+       trust               → palm green — secondary / provider accents */
+  --color-ink: #eef6ea;
+  --color-ink-soft: #a3b6a6;
+  --color-paper: #070c08;
+  --color-paper-raised: #0f1811;
+  --color-line: #213024;
 
-  --color-trust: #163d24;
-  --color-trust-dark: #0c2716;
-  --color-trust-light: #e6efe7;
+  --color-brand: #a8e04a;
+  --color-brand-dark: #c9f26a;
+  --color-brand-light: #172c18;
+  --color-on-brand: #07110a;
 
-  --color-warn: #b3541e;
-  --color-danger: #b3261e;
-  --color-danger-light: #fbeae8;
+  --color-trust: #2f9a45;
+  --color-trust-dark: #8fd99c;
+  --color-trust-light: #11261a;
+
+  --color-warn: #f2b14c;
+  --color-danger: #ff7a6b;
+  --color-danger-light: #2e1311;
+
+  --color-sun: #f1f57a;
 
   --background: var(--color-paper);
   --foreground: var(--color-ink);
+  color-scheme: dark;
 }
 
 @theme inline {
@@ -43,6 +55,8 @@
   --color-brand: var(--color-brand);
   --color-brand-dark: var(--color-brand-dark);
   --color-brand-light: var(--color-brand-light);
+  --color-on-brand: var(--color-on-brand);
+  --color-sun: var(--color-sun);
 
   --color-trust: var(--color-trust);
   --color-trust-dark: var(--color-trust-dark);
@@ -54,6 +68,7 @@
 
   --font-sans: var(--font-inter);
   --font-display: var(--font-jakarta);
+  --font-poster: var(--font-barlow-condensed);
 }
 
 body {
@@ -78,4 +93,70 @@ body {
     min-height: 44px;
     min-width: 44px;
   }
+}
+
+/* ---- Brand effects ------------------------------------------------- */
+
+/* The "GUY" lettering on the badge: sun-yellow fading into palm green. */
+.text-grass {
+  background: linear-gradient(180deg, #f1f57a 0%, #b4e34e 45%, #3fae4c 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Soft green glow used behind the hero badge and on section accents. */
+.glow-lime {
+  background: radial-gradient(closest-side, rgba(168, 224, 74, 0.35), rgba(47, 154, 69, 0.12) 55%, transparent 75%);
+}
+
+/* Faint diagonal mowing stripes, like a fresh-cut lawn seen from above. */
+.mow-stripes {
+  background-image: repeating-linear-gradient(
+    115deg,
+    rgba(168, 224, 74, 0.045) 0 46px,
+    rgba(168, 224, 74, 0) 46px 92px
+  );
+}
+
+.card-glass {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.015));
+  border: 1px solid rgba(201, 242, 106, 0.14);
+  backdrop-filter: blur(12px);
+}
+
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+.animate-marquee {
+  animation: marquee 38s linear infinite;
+}
+
+@keyframes float-slow {
+  0%, 100% { transform: translateY(0) rotate(-2deg); }
+  50% { transform: translateY(-10px) rotate(-1deg); }
+}
+.animate-float-slow {
+  animation: float-slow 7s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-marquee,
+  .animate-float-slow {
+    animation: none;
+  }
+}
+
+::selection {
+  background: rgba(168, 224, 74, 0.35);
+  color: #ffffff;
+}
+
+/* Condensed, heavy, all-caps headline face — echoes the block lettering on
+   the badge. Use for big marketing headlines and screen titles. */
+.font-poster {
+  font-family: var(--font-poster), var(--font-display), ui-sans-serif, system-ui, sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.005em;
 }

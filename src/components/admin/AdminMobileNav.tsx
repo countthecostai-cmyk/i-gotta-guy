@@ -20,7 +20,7 @@ export function AdminMobileNav({ badges }: { badges: Partial<Record<string, numb
             href={href}
             className={cn(
               "tap-target flex shrink-0 items-center gap-1.5 rounded-full px-3 py-2 text-sm font-medium whitespace-nowrap transition-colors",
-              isActive ? "bg-brand text-white" : "bg-ink/5 text-ink-soft hover:text-ink",
+              isActive ? "bg-brand text-on-brand" : "bg-ink/5 text-ink-soft hover:text-ink",
             )}
           >
             <Icon size={15} />
@@ -29,7 +29,7 @@ export function AdminMobileNav({ badges }: { badges: Partial<Record<string, numb
               <span
                 className={cn(
                   "rounded-full px-1.5 py-0.5 text-[11px] font-semibold",
-                  isActive ? "bg-white/20 text-white" : "bg-danger-light text-danger",
+                  isActive ? "bg-on-brand/15 text-on-brand" : "bg-danger-light text-danger",
                 )}
               >
                 {count}

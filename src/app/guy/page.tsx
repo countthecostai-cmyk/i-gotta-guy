@@ -76,7 +76,7 @@ export default async function GuyHomePage() {
         className="flex items-center justify-between rounded-2xl border border-brand/30 bg-brand-light px-5 py-4 text-brand-dark transition-colors hover:bg-brand-light/80"
       >
         <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-full bg-white/70">
+          <div className="flex h-10 w-10 items-center justify-center rounded-full bg-brand/15">
             <Briefcase className="h-5 w-5" />
           </div>
           <div>

@@ -21,7 +21,7 @@ export function Badge({
     default: "bg-ink/5 text-ink",
     trust: "bg-trust-light text-trust-dark",
     brand: "bg-brand-light text-brand-dark",
-    warn: "bg-amber-100 text-warn",
+    warn: "bg-warn/15 text-warn",
     danger: "bg-danger-light text-danger",
     muted: "bg-ink/5 text-ink-soft",
   };

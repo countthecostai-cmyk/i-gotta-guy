@@ -21,7 +21,7 @@ export default async function AddressesPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="font-display text-2xl font-extrabold text-ink">Your addresses</h1>
+        <h1 className="font-poster text-4xl font-black leading-[0.95] text-ink sm:text-5xl">Your addresses</h1>
         <p className="mt-1 text-sm text-ink-soft">Manage the locations where you get work done.</p>
       </div>
       <AddressList addresses={addresses ?? []} />

@@ -27,7 +27,7 @@ export default async function GuySupportPage() {
   return (
     <div className="mx-auto max-w-2xl space-y-8">
       <div>
-        <h1 className="font-display text-2xl font-bold text-ink sm:text-3xl">Support</h1>
+        <h1 className="font-poster text-4xl font-black leading-[0.95] text-ink sm:text-5xl">Support</h1>
         <p className="mt-1 text-sm text-ink-soft">Questions about a job, a payout, or your account? We&apos;re here to help.</p>
       </div>
 

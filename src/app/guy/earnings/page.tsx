@@ -55,7 +55,7 @@ export default async function GuyEarningsPage() {
   return (
     <div className="space-y-8">
       <div>
-        <h1 className="font-display text-2xl font-bold text-ink sm:text-3xl">Earnings</h1>
+        <h1 className="font-poster text-4xl font-black leading-[0.95] text-ink sm:text-5xl">Earnings</h1>
         <p className="mt-1 text-sm text-ink-soft">Your payout history and running totals.</p>
       </div>
 

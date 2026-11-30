@@ -253,7 +253,7 @@ export function RequestForm({
         </button>
 
         <div>
-          <h1 className="font-display text-xl font-bold text-ink">Your Request</h1>
+          <h1 className="font-poster text-4xl font-black leading-[0.95] text-ink sm:text-5xl">Your Request</h1>
           <p className="mt-1 text-sm text-ink-soft">Review the details before you {pricing.isEstimate ? "send it" : "pay"}.</p>
         </div>
 
@@ -350,7 +350,7 @@ export function RequestForm({
   return (
     <div className="space-y-6 pb-28">
       <div>
-        <h1 className="font-display text-xl font-bold text-ink">{service.name}</h1>
+        <h1 className="font-poster text-4xl font-black leading-[0.95] text-ink sm:text-5xl">{service.name}</h1>
         <p className="mt-1 text-sm text-ink-soft">{service.short_description}</p>
       </div>
 

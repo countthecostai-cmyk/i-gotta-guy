@@ -101,7 +101,7 @@ export default async function GuyJobDetailPage({ params }: { params: Promise<{ i
 
       <div>
         <div className="flex items-center gap-2">
-          <h1 className="font-display text-2xl font-bold text-ink">{displayTitle}</h1>
+          <h1 className="font-poster text-4xl font-black leading-[0.95] text-ink sm:text-5xl">{displayTitle}</h1>
           <JobStatusBadge status={job.status as JobStatus} />
         </div>
         <p className="mt-1 flex items-center gap-1 text-sm text-ink-soft">

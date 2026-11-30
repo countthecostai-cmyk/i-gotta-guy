@@ -56,7 +56,7 @@ export default async function CustomerDetailPage({ params }: { params: Promise<{
           {initials(customer.full_name || "Customer")}
         </div>
         <div>
-          <h1 className="font-display text-2xl font-bold text-ink">{customer.full_name || "Unnamed customer"}</h1>
+          <h1 className="font-poster text-4xl font-black leading-[0.95] text-ink sm:text-5xl">{customer.full_name || "Unnamed customer"}</h1>
           <p className="mt-1 text-sm text-ink-soft">{customer.phone || "No phone on file"} · Joined {formatDate(customer.created_at)}</p>
         </div>
       </div>

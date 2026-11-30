@@ -60,10 +60,13 @@ export function GuyMobileNav({ items }: { items: GuyNavItem[] }) {
               key={item.href}
               href={item.href}
               className={cn(
-                "tap-target flex flex-1 flex-col items-center justify-center gap-0.5 py-2 text-[11px] font-medium",
+                "tap-target relative flex flex-1 flex-col items-center justify-center gap-0.5 py-2 text-[11px] font-medium",
                 active ? "text-brand" : "text-ink-soft",
               )}
             >
+              {active && (
+                <span className="absolute inset-x-4 top-0 h-0.5 rounded-full bg-brand shadow-[0_0_12px_rgba(168,224,74,0.8)]" aria-hidden="true" />
+              )}
               {(() => { const Icon = ICONS[item.icon]; return <Icon className="h-5 w-5" />; })()}
               {item.label}
             </Link>

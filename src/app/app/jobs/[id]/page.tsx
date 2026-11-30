@@ -135,7 +135,7 @@ export default async function JobDetailPage({ params }: { params: Promise<{ id: 
 
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
-          <h1 className="font-display text-xl font-bold text-ink">{serviceName}</h1>
+          <h1 className="font-poster text-4xl font-black leading-[0.95] text-ink sm:text-5xl">{serviceName}</h1>
           <p className="mt-1 text-sm text-ink-soft">Requested {formatShortDate(job.created_at)}</p>
         </div>
         <JobStatusBadge status={status} />

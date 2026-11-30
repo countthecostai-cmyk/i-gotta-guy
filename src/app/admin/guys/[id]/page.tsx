@@ -60,7 +60,7 @@ export default async function GuyDetailPage({ params }: { params: Promise<{ id: 
             {initials(profile?.full_name || "Guy")}
           </div>
           <div>
-            <h1 className="font-display text-2xl font-bold text-ink">{profile?.full_name || "Unnamed Guy"}</h1>
+            <h1 className="font-poster text-4xl font-black leading-[0.95] text-ink sm:text-5xl">{profile?.full_name || "Unnamed Guy"}</h1>
             <div className="mt-1 flex flex-wrap items-center gap-2">
               <GuyStatusBadge status={guy.status} />
               {guy.identity_verified && <Badge variant="trust">Identity verified</Badge>}

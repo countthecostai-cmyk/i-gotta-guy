@@ -72,7 +72,7 @@ export default async function GuyProfilePage() {
   return (
     <div className="mx-auto max-w-2xl space-y-8">
       <div>
-        <h1 className="font-display text-2xl font-bold text-ink sm:text-3xl">Profile</h1>
+        <h1 className="font-poster text-4xl font-black leading-[0.95] text-ink sm:text-5xl">Profile</h1>
         <p className="mt-1 text-sm text-ink-soft">Manage how you show up to customers and what work you take.</p>
       </div>
 

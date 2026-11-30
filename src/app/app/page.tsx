@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Sprout, TreePalm } from "lucide-react";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { EmptyState } from "@/components/ui/primitives";
@@ -96,6 +97,7 @@ export default async function CustomerHomePage() {
   }
   const nonEmptyGroups = groups.filter((g) => g.services.length > 0);
   const popular = nonEmptyGroups.flatMap((g) => g.services).slice(0, 6);
+  const lawnMowing = (services ?? []).find((s) => s.slug === "lawn-mowing");
 
   const activeJobs = (activeJobsRaw as unknown as JobWithService[] | null) ?? [];
   const historyJobs = (historyJobsRaw as unknown as JobWithService[] | null) ?? [];
@@ -103,9 +105,26 @@ export default async function CustomerHomePage() {
 
   return (
     <div className="space-y-8">
-      <div>
-        <h1 className="font-display text-2xl font-extrabold text-ink">What do you need done?</h1>
-        <p className="mt-1 text-sm text-ink-soft">Tell us what you need — we&apos;ll find you a Guy.</p>
+      <div className="relative overflow-hidden rounded-3xl border border-brand/25 bg-gradient-to-br from-[#1d4420] via-[#10291a] to-[#0a160d] p-6 sm:p-7">
+        <div className="mow-stripes absolute inset-0" aria-hidden="true" />
+        <TreePalm className="absolute -bottom-5 -right-4 h-36 w-36 text-brand/15" aria-hidden="true" />
+        <div className="relative">
+          <h1 className="font-poster text-4xl font-black leading-[0.95] text-ink sm:text-5xl">
+            What do you <span className="text-grass">need done?</span>
+          </h1>
+          <p className="mt-2 max-w-sm text-sm text-ink-soft">
+            Tell us about the job. You&apos;ll see the price before anything is booked.
+          </p>
+          {lawnMowing && (
+            <Link
+              href={`/app/request/${lawnMowing.slug}`}
+              className="tap-target mt-5 inline-flex items-center gap-2 rounded-full bg-brand px-5 py-2.5 text-sm font-semibold text-on-brand shadow-[0_6px_24px_-8px_rgba(168,224,74,0.6)] transition-colors hover:bg-brand-dark"
+            >
+              <Sprout className="h-4 w-4" aria-hidden="true" />
+              Book a mow
+            </Link>
+          )}
+        </div>
       </div>
 
       {nonEmptyGroups.length > 0 ? (
@@ -120,7 +139,7 @@ export default async function CustomerHomePage() {
       {activeJobs.length > 0 && (
         <section>
           <div className="mb-3 flex items-center justify-between">
-            <h2 className="font-display text-lg font-semibold text-ink">Active jobs</h2>
+            <h2 className="font-poster text-2xl font-extrabold text-ink">Active jobs</h2>
             <Link href="/app/jobs" className="text-sm font-medium text-brand hover:underline">
               View all
             </Link>
@@ -136,7 +155,7 @@ export default async function CustomerHomePage() {
       {historyJobs.length > 0 && (
         <section>
           <div className="mb-3 flex items-center justify-between">
-            <h2 className="font-display text-lg font-semibold text-ink">Book again</h2>
+            <h2 className="font-poster text-2xl font-extrabold text-ink">Book again</h2>
             <Link href="/app/jobs" className="text-sm font-medium text-brand hover:underline">
               View history
             </Link>

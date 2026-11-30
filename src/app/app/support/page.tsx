@@ -41,7 +41,7 @@ export default async function SupportPage({
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="font-display text-2xl font-extrabold text-ink">Help & support</h1>
+        <h1 className="font-poster text-4xl font-black leading-[0.95] text-ink sm:text-5xl">Help & support</h1>
         <p className="mt-1 text-sm text-ink-soft">Something wrong with a job, or a general question? We&apos;re here.</p>
       </div>
 

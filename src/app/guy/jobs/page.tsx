@@ -107,7 +107,7 @@ export default async function GuyJobsPage() {
       <section>
         <div className="mb-3 flex items-center gap-2">
           <Search className="h-5 w-5 text-ink-soft" />
-          <h1 className="font-display text-xl font-bold text-ink sm:text-2xl">Open jobs near you</h1>
+          <h1 className="font-poster text-4xl font-black leading-[0.95] text-ink sm:text-5xl">Open jobs near you</h1>
         </div>
         {openJobs.length === 0 ? (
           <EmptyState

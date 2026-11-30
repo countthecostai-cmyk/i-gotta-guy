@@ -57,7 +57,7 @@ export function AppShell({
       </header>
 
       <main className="mx-auto w-full max-w-3xl flex-1 px-4 pb-24 pt-5 md:pb-10">
-        <p className="mb-4 hidden text-sm text-ink-soft md:block">Hey {firstName}, what can we help with today?</p>
+        <p className="mb-4 hidden text-sm text-ink-soft md:block">Hey {firstName}, good to see you.</p>
         {children}
       </main>
 
@@ -71,11 +71,14 @@ export function AppShell({
                 key={item.href}
                 href={item.href}
                 className={cn(
-                  "tap-target flex flex-1 flex-col items-center justify-center gap-0.5 py-2 text-xs font-medium",
+                  "tap-target relative flex flex-1 flex-col items-center justify-center gap-0.5 py-2 text-xs font-medium",
                   active ? "text-brand" : "text-ink-soft",
                 )}
               >
-                <Icon className={cn("h-5 w-5", active && "fill-brand-light")} strokeWidth={active ? 2.5 : 2} />
+                {active && (
+                  <span className="absolute inset-x-6 top-0 h-0.5 rounded-full bg-brand shadow-[0_0_12px_rgba(168,224,74,0.8)]" aria-hidden="true" />
+                )}
+                <Icon className="h-5 w-5" strokeWidth={active ? 2.5 : 2} />
                 {item.label}
               </Link>
             );

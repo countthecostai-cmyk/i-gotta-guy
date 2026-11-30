@@ -47,7 +47,7 @@ export default async function JobDetailPage({ params }: { params: Promise<{ id: 
 
       <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div>
-          <h1 className="font-display text-2xl font-bold text-ink">{service?.name ?? "Job"}</h1>
+          <h1 className="font-poster text-4xl font-black leading-[0.95] text-ink sm:text-5xl">{service?.name ?? "Job"}</h1>
           <div className="mt-1.5 flex flex-wrap items-center gap-2">
             <JobStatusBadge status={status} />
             <span className="text-sm text-ink-soft">Requested {formatDateTime(job.requested_at)}</span>

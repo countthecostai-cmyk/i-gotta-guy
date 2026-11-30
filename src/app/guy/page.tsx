@@ -55,7 +55,7 @@ export default async function GuyHomePage() {
   return (
     <div className="space-y-8">
       <div>
-        <h1 className="font-display text-2xl font-bold text-ink sm:text-3xl">Welcome back</h1>
+        <h1 className="font-poster text-4xl font-black leading-[0.95] text-ink sm:text-5xl">Welcome back</h1>
         <p className="mt-1 text-sm text-ink-soft">Here&apos;s what&apos;s happening today.</p>
       </div>
 

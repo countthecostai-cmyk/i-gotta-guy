@@ -97,7 +97,7 @@ export default async function AdminOverviewPage() {
   return (
     <div>
       <div className="mb-6">
-        <h1 className="font-display text-2xl font-bold text-ink">Overview</h1>
+        <h1 className="font-poster text-4xl font-black leading-[0.95] text-ink sm:text-5xl">Overview</h1>
         <p className="mt-1 text-sm text-ink-soft">Marketplace metrics for the last {WINDOW_DAYS} days.</p>
       </div>
 

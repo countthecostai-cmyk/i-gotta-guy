@@ -29,7 +29,7 @@ export default async function GuyApplyPage() {
   return (
     <div className="mx-auto max-w-xl">
       <div className="mb-6">
-        <h1 className="font-display text-2xl font-bold text-ink sm:text-3xl">Become a Guy</h1>
+        <h1 className="font-poster text-4xl font-black leading-[0.95] text-ink sm:text-5xl">Become a Guy</h1>
         <p className="mt-1.5 text-sm text-ink-soft">
           Takes two minutes. You&apos;re approved instantly — pick what you do below and you&apos;ll start showing
           up for matching jobs right away.

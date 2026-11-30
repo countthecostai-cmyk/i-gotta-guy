@@ -315,6 +315,9 @@ export default async function HomePage() {
                 <Smartphone className="h-5 w-5" aria-hidden="true" />
                 Open the app
               </LinkButton>
+              <LinkButton href="/demo" size="lg" variant="outline">
+                Take a tour
+              </LinkButton>
               <p className="text-xs text-ink-soft">
                 Works in any phone browser. Tap Share, then &ldquo;Add to Home Screen&rdquo; to keep it like an app.
               </p>

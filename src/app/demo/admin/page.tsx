@@ -49,7 +49,7 @@ export default function DemoAdminHome() {
             <div key={i} className="flex flex-1 flex-col items-center gap-1.5">
               <div
                 className="w-full rounded-t-md bg-gradient-to-t from-trust to-brand"
-                style={{ height: `${h}%` }}
+                style={{ height: `${Math.round(h * 0.85)}px` }}
               />
               <span className="text-[10px] text-ink-soft">{"MTWTFSS"[i]}</span>
             </div>

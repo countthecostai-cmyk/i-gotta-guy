@@ -8,6 +8,8 @@ import { Badge, EmptyState } from "@/components/ui/primitives";
 import { isSupabaseConfigured } from "@/lib/config";
 import { createClient } from "@/lib/supabase/server";
 import { getServiceBySlug, formatPriceSummary, pricingModelExplanation } from "@/lib/marketing/catalog";
+import { FEATURED_SERVICES } from "@/lib/marketing/content";
+import { SERVICE_ICONS } from "@/lib/marketing/service-icons";
 
 type Params = { slug: string };
 
@@ -32,6 +34,14 @@ export async function generateMetadata({
   const { slug } = await params;
   const { service } = await getServiceBySlug(slug);
   if (!service) {
+    const featured = FEATURED_SERVICES.find((s) => s.slug === slug);
+    if (featured) {
+      return {
+        title: featured.name,
+        description: featured.blurb,
+        alternates: { canonical: `/services/${featured.slug}` },
+      };
+    }
     return { title: "Service not found" };
   }
   return {
@@ -65,7 +75,11 @@ export default async function ServiceDetailPage({ params }: { params: Promise<Pa
   const [{ service }, isSignedIn] = await Promise.all([getServiceBySlug(slug), getIsSignedIn()]);
 
   if (!service) {
-    notFound();
+    // The live catalog can be unreachable (or not seeded yet). Keep the
+    // featured services the home page links to from turning into 404s.
+    const featured = FEATURED_SERVICES.find((s) => s.slug === slug);
+    if (!featured) notFound();
+    return <FeaturedServiceFallback service={featured} isSignedIn={isSignedIn} />;
   }
 
   // /app (the dashboard) doesn't read a ?service= param — it always has;
@@ -132,6 +146,67 @@ export default async function ServiceDetailPage({ params }: { params: Promise<Pa
         </LinkButton>
         <LinkButton href="/how-it-works" variant="outline" size="lg">
           See how it works
+        </LinkButton>
+      </div>
+    </div>
+  );
+}
+
+function FeaturedServiceFallback({
+  service,
+  isSignedIn,
+}: {
+  service: (typeof FEATURED_SERVICES)[number];
+  isSignedIn: boolean;
+}) {
+  const Icon = SERVICE_ICONS[service.icon];
+  const requestHref = isSignedIn
+    ? `/app/request/${service.slug}`
+    : `/signup?next=${encodeURIComponent(`/app/request/${service.slug}`)}`;
+
+  return (
+    <div className="mx-auto max-w-3xl px-4 py-14 sm:px-6 lg:px-8">
+      <Link
+        href="/services"
+        className="inline-flex items-center gap-1.5 text-sm font-medium text-ink-soft hover:text-ink"
+      >
+        <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+        Back to services
+      </Link>
+
+      <div className="mt-6">
+        <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-brand text-on-brand">
+          <Icon className="h-7 w-7" aria-hidden="true" />
+        </span>
+        <h1 className="mt-5 font-poster text-5xl font-black leading-[0.95] text-ink sm:text-6xl">
+          {service.name}
+        </h1>
+        <p className="mt-3 text-lg text-ink-soft">{service.blurb}</p>
+      </div>
+
+      <div className="mt-8 rounded-2xl border border-line bg-paper-raised p-6">
+        <p className="text-xs font-medium uppercase tracking-wide text-ink-soft">How booking works</p>
+        <ul className="mt-3 space-y-2.5">
+          {[
+            "Tell us about the job and add a photo if it helps.",
+            "See your price in the app before you confirm.",
+            "A local Guy accepts, and you track the job live.",
+            "Pay once the job is done, and add a tip if you like.",
+          ].map((step) => (
+            <li key={step} className="flex items-start gap-2 text-sm text-ink-soft">
+              <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-brand" aria-hidden="true" />
+              <span>{step}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <div className="mt-10 flex flex-col gap-3 border-t border-line pt-8 sm:flex-row">
+        <LinkButton href={requestHref} size="lg">
+          Request {service.name}
+        </LinkButton>
+        <LinkButton href="/demo" variant="outline" size="lg">
+          Take the app tour
         </LinkButton>
       </div>
     </div>

@@ -4,6 +4,7 @@ import { ServiceCard } from "@/components/marketing/service-card";
 import { LinkButton } from "@/components/marketing/link-button";
 import { EmptyState } from "@/components/ui/primitives";
 import { FEATURED_SERVICES } from "@/lib/marketing/content";
+import { SERVICE_ICONS } from "@/lib/marketing/service-icons";
 import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { getActiveServices, getActiveCategories, type CatalogService } from "@/lib/marketing/catalog";
@@ -45,8 +46,8 @@ export default async function ServicesPage() {
           All services
         </h1>
         <p className="mt-3 text-lg text-ink-soft">
-          Everyday jobs, handled by a local Guy. Pick a service to see pricing and what to
-          expect.
+          Everyday jobs, handled by a local Guy. Pick a service to see what&apos;s included and
+          how booking works.
         </p>
       </div>
 
@@ -62,22 +63,28 @@ export default async function ServicesPage() {
           // an error box. Prices are deliberately left to the live catalog.
           <div>
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {FEATURED_SERVICES.map((s) => (
-                <Link
-                  key={s.slug}
-                  href="/signup"
-                  className="group rounded-3xl border border-line bg-paper-raised p-6 transition hover:-translate-y-0.5 hover:border-brand/40"
-                >
-                  <h2 className="font-poster text-2xl font-extrabold text-ink group-hover:text-brand-dark">
-                    {s.name}
-                  </h2>
-                  <p className="mt-1 text-sm text-ink-soft">{s.blurb}</p>
-                  <span className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-brand">
-                    Get a price
-                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                  </span>
-                </Link>
-              ))}
+              {FEATURED_SERVICES.map((s) => {
+                const Icon = SERVICE_ICONS[s.icon];
+                return (
+                  <Link
+                    key={s.slug}
+                    href={`/services/${s.slug}`}
+                    className="group rounded-3xl border border-line bg-paper-raised p-6 transition hover:-translate-y-0.5 hover:border-brand/40"
+                  >
+                    <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-brand-light text-brand">
+                      <Icon className="h-6 w-6" aria-hidden="true" />
+                    </span>
+                    <h2 className="mt-5 font-poster text-2xl font-extrabold text-ink group-hover:text-brand-dark">
+                      {s.name}
+                    </h2>
+                    <p className="mt-1 text-sm text-ink-soft">{s.blurb}</p>
+                    <span className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-brand">
+                      See details
+                      <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                    </span>
+                  </Link>
+                );
+              })}
             </div>
             <p className="mt-6 text-sm text-ink-soft">
               Live prices show in the app when you request a job.

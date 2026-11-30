@@ -43,6 +43,35 @@ export const FAQS: { question: string; answer: string }[] = [
   },
 ];
 
+/** Questions a would-be Guy asks, shown on the Become a Guy page. */
+export const GUY_FAQS: { question: string; answer: string }[] = [
+  {
+    question: "How do I become a Guy?",
+    answer:
+      "Sign up, tell us which services you offer and where, and submit your application. Once you're approved, set your availability and start accepting jobs.",
+  },
+  {
+    question: "Do I pick which jobs I take?",
+    answer:
+      "Yes. Jobs that match your services and area show up in the app, and you accept the ones that fit your schedule. Nobody assigns you work you didn't choose.",
+  },
+  {
+    question: "How do I get paid?",
+    answer:
+      "You connect a payout account during setup. When a job is complete, your earnings and any tip are paid out to it. Every job shows the service amount, platform fee and tip separately.",
+  },
+  {
+    question: "Can I set my own area and hours?",
+    answer:
+      "Yes. You choose your service area and your availability, and you can turn availability off whenever you need a break.",
+  },
+  {
+    question: "Who checks a Guy before they get jobs?",
+    answer:
+      "Every Guy completes an application and profile before receiving jobs. Our Trust & Safety page explains what we currently verify.",
+  },
+];
+
 /**
  * Sample reviews only: they illustrate the experience and are always shown
  * with a "Sample" label. Swap in real, permissioned customer reviews here

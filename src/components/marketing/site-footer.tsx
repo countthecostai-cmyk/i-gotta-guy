@@ -23,7 +23,7 @@ const FOOTER_LINKS: { heading: string; links: { href: string; label: string }[] 
   {
     heading: "Company",
     links: [
-      { href: "/trust-safety", label: "Trust & safety" },
+      { href: "/demo", label: "Take the app tour" },
       { href: "/faq", label: "Support" },
       { href: "/login", label: "Log in" },
     ],

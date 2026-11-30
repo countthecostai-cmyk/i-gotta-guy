@@ -9,6 +9,7 @@ import { Wordmark } from "@/components/ui/brand-mark";
 const NAV_LINKS = [
   { href: "/services", label: "Services" },
   { href: "/how-it-works", label: "How It Works" },
+  { href: "/demo", label: "App Tour" },
   { href: "/become-a-guy", label: "Become A Guy" },
   { href: "/trust-safety", label: "Trust & Safety" },
   { href: "/faq", label: "FAQ" },

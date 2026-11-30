@@ -6,22 +6,18 @@ import {
   CalendarCheck,
   Clock,
   HandCoins,
-  Leaf,
   MapPinned,
   MessageCircle,
   Smartphone,
-  SprayCan,
-  Sprout,
   Star,
   TreePalm,
-  Truck,
   Wrench,
-  type LucideIcon,
 } from "lucide-react";
 import { LinkButton } from "@/components/marketing/link-button";
 import { FaqItem } from "@/components/marketing/faq-item";
 import { PhonePreview } from "@/components/marketing/home/phone-preview";
 import { BrandIcon } from "@/components/ui/brand-mark";
+import { SERVICE_ICONS } from "@/lib/marketing/service-icons";
 import { isSupabaseConfigured } from "@/lib/config";
 import { createClient } from "@/lib/supabase/server";
 import {
@@ -52,14 +48,6 @@ async function getIsSignedIn() {
   }
 }
 
-const SERVICE_ICONS: Record<(typeof FEATURED_SERVICES)[number]["icon"], LucideIcon> = {
-  mow: Sprout,
-  leaf: Leaf,
-  tree: TreePalm,
-  spray: SprayCan,
-  truck: Truck,
-  wrench: Wrench,
-};
 
 function SectionEyebrow({ children }: { children: React.ReactNode }) {
   return (

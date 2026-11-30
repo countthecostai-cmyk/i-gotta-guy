@@ -4,7 +4,7 @@ import { Calendar, DollarSign, MapPin, MessageCircle, ClipboardCheck, Wallet } f
 import { LinkButton } from "@/components/marketing/link-button";
 import { FaqItem } from "@/components/marketing/faq-item";
 import { Badge } from "@/components/ui/primitives";
-import { FAQS } from "@/lib/marketing/content";
+import { GUY_FAQS } from "@/lib/marketing/content";
 
 export const metadata: Metadata = {
   title: "Become A Guy",
@@ -149,11 +149,9 @@ export default function BecomeAGuyPage() {
         <div className="mx-auto max-w-3xl px-4 py-16 sm:px-6 lg:px-8">
           <h2 className="font-poster text-4xl font-black text-ink sm:text-5xl">Questions from Guys</h2>
           <div className="mt-8 space-y-3">
-            {FAQS.filter((f) => f.question.toLowerCase().includes("guy") || f.question.toLowerCase().includes("pay")).map(
-              (faq) => (
-                <FaqItem key={faq.question} question={faq.question} answer={faq.answer} />
-              ),
-            )}
+            {GUY_FAQS.map((faq) => (
+              <FaqItem key={faq.question} question={faq.question} answer={faq.answer} />
+            ))}
           </div>
           <div className="mt-8">
             <LinkButton href="/signup/guy" variant="trust" size="lg">

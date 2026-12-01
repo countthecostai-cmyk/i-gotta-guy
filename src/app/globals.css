@@ -77,8 +77,15 @@ body {
   font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
 }
 
-* {
-  border-color: var(--color-line);
+/* Default border color. Kept in the base layer so Tailwind's border-color
+   utilities (border-brand, border-white/10 ...) can override it; unlayered,
+   this rule beat every one of them and selected states lost their outline. */
+@layer base {
+  *,
+  ::before,
+  ::after {
+    border-color: var(--color-line);
+  }
 }
 
 .font-display {

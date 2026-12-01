@@ -184,26 +184,53 @@ function FeaturedServiceFallback({
         <p className="mt-3 text-lg text-ink-soft">{service.blurb}</p>
       </div>
 
-      <div className="mt-8 rounded-2xl border border-line bg-paper-raised p-6">
+      {service.points.length > 0 && (
+        <div className="mt-8">
+          <p className="text-xs font-medium uppercase tracking-wide text-ink-soft">What&rsquo;s included</p>
+          <ul className="mt-3 grid gap-2 sm:grid-cols-3">
+            {service.points.map((point) => (
+              <li
+                key={point}
+                className="flex items-start gap-2 rounded-2xl border border-line bg-paper-raised p-4 text-sm font-medium text-ink"
+              >
+                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-brand" aria-hidden="true" />
+                <span>{point}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      <div className="mt-6 rounded-2xl border border-line bg-paper-raised p-6">
         <p className="text-xs font-medium uppercase tracking-wide text-ink-soft">How booking works</p>
-        <ul className="mt-3 space-y-2.5">
-          {[
-            "Tell us about the job and add a photo if it helps.",
-            "See your price in the app before you confirm.",
-            "A local Guy accepts, and you track the job live.",
-            "Pay once the job is done, and add a tip if you like.",
-          ].map((step) => (
-            <li key={step} className="flex items-start gap-2 text-sm text-ink-soft">
-              <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-brand" aria-hidden="true" />
+        <ol className="mt-3 space-y-2.5">
+          {(service.icon === "tree"
+            ? [
+                "Tell us about the trees and add a photo if it helps.",
+                "A local Guy looks it over and sends you a quote.",
+                "Accept the quote, and you track the job live.",
+                "Pay once the job is done, and add a tip if you like.",
+              ]
+            : [
+                "Tell us about your yard and add a photo if it helps.",
+                "See your price in the app before you confirm.",
+                "A local Guy accepts, and you track the job live.",
+                "Pay once the job is done, and add a tip if you like.",
+              ]
+          ).map((step, i) => (
+            <li key={step} className="flex items-start gap-3 text-sm text-ink-soft">
+              <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-brand-light text-[11px] font-bold text-brand">
+                {i + 1}
+              </span>
               <span>{step}</span>
             </li>
           ))}
-        </ul>
+        </ol>
       </div>
 
       <div className="mt-10 flex flex-col gap-3 border-t border-line pt-8 sm:flex-row">
         <LinkButton href={requestHref} size="lg">
-          Request {service.name}
+          {service.cta}
         </LinkButton>
         <LinkButton href="/demo" variant="outline" size="lg">
           Take the app tour

@@ -98,7 +98,7 @@ export default async function HomePage() {
                 <ArrowRight className="h-5 w-5" aria-hidden="true" />
               </LinkButton>
               <LinkButton href="/services" variant="outline" size="lg" className="h-14 px-8 text-base">
-                See all services
+                See our services
               </LinkButton>
             </div>
 

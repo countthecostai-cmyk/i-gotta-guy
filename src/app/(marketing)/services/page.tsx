@@ -43,7 +43,7 @@ export default async function ServicesPage() {
     <div className="mx-auto max-w-5xl px-4 py-14 sm:px-6 lg:px-8">
       <div className="max-w-2xl">
         <h1 className="font-poster text-5xl font-black leading-[0.95] text-ink sm:text-6xl">
-          All services
+          Our services
         </h1>
         <p className="mt-3 text-lg text-ink-soft">
           Lawn mowing and tree trimming, handled by a local Guy. Pick a service to see what&apos;s included and

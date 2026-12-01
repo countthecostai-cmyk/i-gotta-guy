@@ -5,7 +5,7 @@ export const metadata = { title: "Guy app" };
 
 const AVAILABLE = [
   { service: "Lawn Mowing", where: "1.2 mi away", when: "Today, after 3 PM", pay: "$40" },
-  { service: "Yard Cleanup", where: "2.8 mi away", when: "Tomorrow morning", pay: "$85" },
+  { service: "Tree Trimming", where: "2.8 mi away", when: "Tomorrow morning", pay: "Quote" },
   { service: "Lawn Mowing", where: "3.1 mi away", when: "Saturday", pay: "$55" },
 ];
 
@@ -80,7 +80,7 @@ export default function DemoGuyHome() {
               <div className="text-right">
                 <p className="font-poster text-2xl font-black leading-none text-brand">{j.pay}</p>
                 <span className="mt-1.5 inline-block rounded-full bg-brand px-3 py-1 text-xs font-semibold text-on-brand">
-                  Accept
+                  {j.pay === "Quote" ? "Send quote" : "Accept"}
                 </span>
               </div>
             </div>

@@ -13,6 +13,7 @@ import { needsPhotoQuoteFallback, inferQuantity } from "@/lib/domain/request-fie
 import { notify } from "./notifications";
 import type { Database, RequestField } from "@/types/database";
 import { ActionError } from "./errors";
+import { OFFERED_SERVICE_SLUGS } from "@/lib/config";
 
 export type Job = Database["public"]["Tables"]["jobs"]["Row"];
 
@@ -89,6 +90,7 @@ export async function createJobRequest(input: RequestJobInput) {
     .select("*")
     .eq("id", parsed.serviceId)
     .eq("active", true)
+    .in("slug", OFFERED_SERVICE_SLUGS)
     .single();
   if (serviceErr || !service) throw new ActionError("This service is not available.");
 

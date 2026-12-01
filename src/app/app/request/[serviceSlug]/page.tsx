@@ -3,6 +3,7 @@ import { createClient } from "@/lib/supabase/server";
 import { RequestForm, type RebookPrefill } from "@/components/customer/request-form";
 import type { PlatformFeeRule } from "@/lib/domain/pricing";
 import type { Database } from "@/types/database";
+import { OFFERED_SERVICE_SLUGS } from "@/lib/config";
 
 type ServiceWithCategory = Database["public"]["Tables"]["services"]["Row"] & {
   service_categories: { icon: string } | null;
@@ -31,6 +32,7 @@ export default async function RequestServicePage({
     .select("*, service_categories(icon)")
     .eq("slug", serviceSlug)
     .eq("active", true)
+    .in("slug", OFFERED_SERVICE_SLUGS)
     .maybeSingle();
   if (serviceErr) throw new Error(`Could not load this service: ${serviceErr.message}`);
 

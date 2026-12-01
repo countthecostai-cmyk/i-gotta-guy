@@ -10,6 +10,7 @@ import { IN_FLIGHT_STATUSES } from "@/components/customer/job-status-groups";
 import { jobDisplayTitle } from "@/lib/domain/job-display";
 import type { JobStatus } from "@/lib/domain/job-state-machine";
 import type { Database } from "@/types/database";
+import { OFFERED_SERVICE_SLUGS } from "@/lib/config";
 
 export const metadata = { title: "Home" };
 
@@ -48,7 +49,7 @@ export default async function CustomerHomePage() {
     { data: historyJobsRaw, error: historyJobsErr },
   ] = await Promise.all([
       supabase.from("service_categories").select("*").eq("active", true).order("sort_order"),
-      supabase.from("services").select("*").eq("active", true).order("sort_order"),
+      supabase.from("services").select("*").eq("active", true).in("slug", OFFERED_SERVICE_SLUGS).order("sort_order"),
       supabase
         .from("jobs")
         .select("*, services(name, slug)")

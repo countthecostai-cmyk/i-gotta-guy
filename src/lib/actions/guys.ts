@@ -5,7 +5,7 @@ import Stripe from "stripe";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { SITE_URL } from "@/lib/config";
+import { SITE_URL, OFFERED_SERVICE_SLUGS } from "@/lib/config";
 import { ActionError } from "./errors";
 
 async function requireUser() {
@@ -61,6 +61,7 @@ export async function applyToBecomeGuy(input: z.infer<typeof applySchema>) {
     .from("services")
     .select("id")
     .eq("active", true)
+    .in("slug", OFFERED_SERVICE_SLUGS)
     .in("id", parsed.serviceIds);
   if (servicesErr) throw new ActionError(servicesErr.message);
   const validIds = new Set((validServices ?? []).map((s) => s.id));

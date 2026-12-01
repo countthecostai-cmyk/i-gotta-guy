@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import Link from "next/link";
-import { Menu, X } from "lucide-react";
+import { ArrowRight, Menu, X } from "lucide-react";
 import { LinkButton } from "@/components/marketing/link-button";
 import { Wordmark } from "@/components/ui/brand-mark";
 
@@ -24,10 +25,17 @@ export function MobileNav({ isSignedIn }: { isSignedIn: boolean }) {
       if (e.key === "Escape") setOpen(false);
     }
     document.addEventListener("keydown", onKey);
+    // Close if the window grows to the desktop layout, which has no menu button.
+    const desktop = window.matchMedia("(min-width: 1024px)");
+    function onDesktop(e: MediaQueryListEvent) {
+      if (e.matches) setOpen(false);
+    }
+    desktop.addEventListener("change", onDesktop);
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     return () => {
       document.removeEventListener("keydown", onKey);
+      desktop.removeEventListener("change", onDesktop);
       document.body.style.overflow = previousOverflow;
     };
   }, [open]);
@@ -44,16 +52,24 @@ export function MobileNav({ isSignedIn }: { isSignedIn: boolean }) {
         <Menu className="h-6 w-6" aria-hidden="true" />
       </button>
 
-      {open && (
-        <div className="fixed inset-0 z-50 flex">
+      {/*
+        Rendered into <body> on purpose: the sticky header uses backdrop-blur,
+        and a blurred ancestor becomes the containing block for position:fixed
+        children. Inside the header, this panel was clipped to the header's
+        68px and the page showed through underneath it.
+      */}
+      {open &&
+        createPortal(
           <div
-            className="fixed inset-0 bg-black/70"
-            onClick={() => setOpen(false)}
-            aria-hidden="true"
-          />
-          <div className="relative ml-auto flex h-full w-full max-w-xs flex-col border-l border-line bg-paper-raised p-6 shadow-xl">
-            <div className="flex items-center justify-between">
-              <Wordmark />
+            className="fixed inset-0 z-[100] flex flex-col bg-paper lg:hidden"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Menu"
+          >
+            <div className="flex h-[68px] shrink-0 items-center justify-between border-b border-line px-4 sm:px-6">
+              <Link href="/" onClick={() => setOpen(false)} aria-label="I Gotta Guy home">
+                <Wordmark />
+              </Link>
               <button
                 type="button"
                 onClick={() => setOpen(false)}
@@ -64,38 +80,45 @@ export function MobileNav({ isSignedIn }: { isSignedIn: boolean }) {
               </button>
             </div>
 
-            <nav className="mt-8 flex flex-col gap-1" aria-label="Mobile">
-              {NAV_LINKS.map((link) => (
-                <Link
-                  key={link.href}
-                  href={link.href}
-                  onClick={() => setOpen(false)}
-                  className="tap-target flex items-center rounded-xl px-3 py-3 font-poster text-2xl font-extrabold text-ink hover:bg-ink/5 hover:text-brand"
-                >
-                  {link.label}
-                </Link>
-              ))}
+            <nav className="flex-1 overflow-y-auto px-4 py-4 sm:px-6" aria-label="Mobile">
+              <ul className="divide-y divide-line">
+                {NAV_LINKS.map((link) => (
+                  <li key={link.href}>
+                    <Link
+                      href={link.href}
+                      onClick={() => setOpen(false)}
+                      className="group flex items-center justify-between py-4 font-poster text-3xl font-extrabold text-ink transition-colors hover:text-brand"
+                    >
+                      {link.label}
+                      <ArrowRight
+                        className="h-5 w-5 text-ink-soft transition-transform group-hover:translate-x-0.5 group-hover:text-brand"
+                        aria-hidden="true"
+                      />
+                    </Link>
+                  </li>
+                ))}
+              </ul>
             </nav>
 
-            <div className="mt-auto flex flex-col gap-3 pt-8">
+            <div className="shrink-0 border-t border-line bg-paper-raised px-4 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-5 sm:px-6">
               {isSignedIn ? (
                 <LinkButton variant="primary" size="lg" className="w-full" href="/app" onClick={() => setOpen(false)}>
                   Open the app
                 </LinkButton>
               ) : (
-                <>
-                  <LinkButton variant="primary" size="lg" className="w-full" href="/signup" onClick={() => setOpen(false)}>
-                    Book a mow
-                  </LinkButton>
+                <div className="grid grid-cols-2 gap-3">
                   <LinkButton variant="outline" size="lg" className="w-full" href="/login" onClick={() => setOpen(false)}>
                     Log in
                   </LinkButton>
-                </>
+                  <LinkButton variant="primary" size="lg" className="w-full" href="/signup" onClick={() => setOpen(false)}>
+                    Book a mow
+                  </LinkButton>
+                </div>
               )}
             </div>
-          </div>
-        </div>
-      )}
+          </div>,
+          document.body,
+        )}
     </div>
   );
 }

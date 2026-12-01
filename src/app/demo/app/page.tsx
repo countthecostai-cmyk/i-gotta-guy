@@ -1,30 +1,12 @@
 import Link from "next/link";
-import {
-  ArrowRight,
-  Brush,
-  Hammer,
-  Leaf,
-  MapPin,
-  Sprout,
-  Trash2,
-  TreePalm,
-  TreePine,
-  Truck,
-  Droplets,
-} from "lucide-react";
+import { ArrowRight, MapPin, Sprout, TreePalm, TreePine } from "lucide-react";
 import { SampleTag, StatusPill } from "@/components/demo/demo-shell";
 
 export const metadata = { title: "Customer app" };
 
 const SERVICES = [
-  { name: "Lawn Mowing", icon: Sprout },
-  { name: "Yard Cleanup", icon: Leaf },
-  { name: "Tree Trimming", icon: TreePine },
-  { name: "Pressure Washing", icon: Droplets },
-  { name: "Junk Removal", icon: Trash2 },
-  { name: "Handyman", icon: Hammer },
-  { name: "Hauling", icon: Truck },
-  { name: "Painting", icon: Brush },
+  { name: "Lawn Mowing", note: "Price shown up front", icon: Sprout, href: "/demo/app/request" },
+  { name: "Tree Trimming", note: "Get a quote", icon: TreePine, href: "/demo/app/request/trees" },
 ];
 
 export default function DemoCustomerHome() {
@@ -81,17 +63,22 @@ export default function DemoCustomerHome() {
 
       <section>
         <h2 className="mb-3 font-poster text-2xl font-extrabold text-ink">Services</h2>
-        <div className="grid grid-cols-4 gap-2.5">
+        <div className="grid grid-cols-2 gap-3">
           {SERVICES.map((s) => (
             <Link
               key={s.name}
-              href="/demo/app/request"
-              className="flex flex-col items-center gap-1.5 rounded-2xl border border-line bg-paper-raised px-1 py-3 text-center transition-colors hover:border-brand/50"
+              href={s.href}
+              className="group flex flex-col gap-3 rounded-2xl border border-line bg-paper-raised p-4 transition-colors hover:border-brand/50"
             >
-              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand/12 text-brand">
-                <s.icon className="h-5 w-5" aria-hidden="true" />
+              <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-brand/12 text-brand">
+                <s.icon className="h-6 w-6" aria-hidden="true" />
               </span>
-              <span className="text-[11px] font-medium leading-tight text-ink">{s.name}</span>
+              <span>
+                <span className="block font-semibold text-ink">{s.name}</span>
+                <span className="mt-0.5 flex items-center gap-1 text-xs text-ink-soft group-hover:text-brand">
+                  {s.note} <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                </span>
+              </span>
             </Link>
           ))}
         </div>
@@ -104,8 +91,8 @@ export default function DemoCustomerHome() {
         </div>
         <div className="space-y-3">
           {[
-            { name: "Lawn Mowing", when: "2 weeks ago", guy: "Marcus" },
-            { name: "Yard Cleanup", when: "Last month", guy: "Marcus" },
+            { name: "Lawn Mowing", when: "2 weeks ago", guy: "Marcus", href: "/demo/app/request" },
+            { name: "Tree Trimming", when: "Last month", guy: "Marcus", href: "/demo/app/request/trees" },
           ].map((j) => (
             <div key={j.name} className="flex items-center justify-between rounded-2xl border border-line bg-paper-raised p-4">
               <div>
@@ -115,7 +102,7 @@ export default function DemoCustomerHome() {
                 </p>
               </div>
               <Link
-                href="/demo/app/request"
+                href={j.href}
                 className="rounded-full border border-brand/40 px-4 py-1.5 text-sm font-semibold text-brand hover:bg-brand/10"
               >
                 Rebook

@@ -31,7 +31,7 @@ import {
 export const metadata: Metadata = {
   title: { absolute: "I Gotta Guy Lawn Service — Need something done? We got a guy." },
   description:
-    "Mowing, edging, yard cleanup, tree trimming and more from a trusted local Guy. See your price up front, track the job from your phone, and pay when it's done.",
+    "Lawn mowing and tree trimming from a trusted local Guy. See your price up front, track the job from your phone, and pay when it's done.",
   alternates: { canonical: "/" },
 };
 
@@ -80,7 +80,7 @@ export default async function HomePage() {
           <div>
             <p className="inline-flex items-center gap-2 rounded-full border border-brand/30 bg-brand-light px-3 py-1 text-xs font-semibold text-brand-dark">
               <TreePalm className="h-3.5 w-3.5" aria-hidden="true" />
-              Lawn care & local help, booked from your phone
+              Lawn mowing & tree trimming, booked from your phone
             </p>
             <h1 className="mt-6 font-poster text-[3.4rem] font-black leading-[0.9] text-ink sm:text-7xl lg:text-[5.6rem]">
               Need something done?
@@ -89,8 +89,7 @@ export default async function HomePage() {
               </span>
             </h1>
             <p className="mt-6 max-w-xl text-lg leading-relaxed text-ink-soft">
-              Fresh-cut lawns, clean edges, and yards that look taken care of. Request a mow or any
-              yard job, see the price before you book, and track your Guy right from your phone.
+              Fresh-cut lawns, clean edges, and yards that look taken care of. Request a mow or a tree trim, see the price before you book, and track your Guy right from your phone.
             </p>
 
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
@@ -152,82 +151,54 @@ export default async function HomePage() {
                 Your yard, <span className="text-grass">handled.</span>
               </h2>
               <p className="mt-3 text-ink-soft">
-                Lawn care is what we do best. When something else needs doing around the house, we
-                got a guy for that too.
+                Two things, done right: fresh-cut lawns and well-kept trees, from a local Guy who
+                shows up when they say they will.
               </p>
             </div>
             <Link
               href="/services"
               className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand hover:text-brand-dark"
             >
-              Browse every service
+              See both services
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
           </div>
 
-          <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {FEATURED_SERVICES.slice(0, 5).map((service) => {
+          <div className="mt-10 grid gap-5 md:grid-cols-2">
+            {FEATURED_SERVICES.map((service, i) => {
               const Icon = SERVICE_ICONS[service.icon];
               return (
                 <Link
                   key={service.slug}
                   href={`/services/${service.slug}`}
                   className={
-                    service.featured
-                      ? "group relative overflow-hidden rounded-3xl border border-brand/40 bg-gradient-to-br from-[#1f4a1f] via-[#12301a] to-[#0b1a0f] p-7 sm:col-span-2 lg:col-span-1 lg:row-span-2"
-                      : "group relative overflow-hidden rounded-3xl border border-line bg-paper-raised p-6 transition hover:-translate-y-0.5 hover:border-brand/40"
+                    i === 0
+                      ? "group relative overflow-hidden rounded-3xl border border-brand/40 bg-gradient-to-br from-[#1f4a1f] via-[#12301a] to-[#0b1a0f] p-7 transition hover:border-brand/70 sm:p-9"
+                      : "group relative overflow-hidden rounded-3xl border border-line bg-paper-raised p-7 transition hover:border-brand/40 sm:p-9"
                   }
                 >
-                  {service.featured && (
-                    <div className="mow-stripes absolute inset-0 opacity-70" aria-hidden="true" />
-                  )}
+                  {i === 0 && <div className="mow-stripes absolute inset-0 opacity-70" aria-hidden="true" />}
                   <div className="relative flex h-full flex-col">
-                    <span
-                      className={
-                        service.featured
-                          ? "flex h-14 w-14 items-center justify-center rounded-2xl bg-brand text-on-brand"
-                          : "flex h-12 w-12 items-center justify-center rounded-2xl bg-brand-light text-brand"
-                      }
-                    >
-                      <Icon className={service.featured ? "h-7 w-7" : "h-6 w-6"} aria-hidden="true" />
-                    </span>
-                    {service.featured && (
-                      <span className="mt-6 w-fit rounded-full bg-black/30 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider text-sun">
-                        Our bread and butter
+                    <div className="flex items-center justify-between gap-3">
+                      <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-brand text-on-brand">
+                        <Icon className="h-7 w-7" aria-hidden="true" />
                       </span>
-                    )}
-                    <h3
-                      className={
-                        service.featured
-                          ? "mt-3 font-poster text-5xl font-black text-ink"
-                          : "mt-5 font-poster text-2xl font-extrabold text-ink group-hover:text-brand-dark"
-                      }
-                    >
-                      {service.name}
-                    </h3>
-                    <p className={service.featured ? "mt-2 max-w-xs text-ink-soft" : "mt-1 text-sm text-ink-soft"}>
-                      {service.blurb}
-                    </p>
-                    {service.featured && (
-                      <ul className="mt-6 space-y-2 text-sm text-ink">
-                        {["Mow, edge & blow off", "Front, back & side yards", "Overgrown? Just tell us when you book"].map(
-                          (line) => (
-                            <li key={line} className="flex items-center gap-2">
-                              <span className="h-1.5 w-1.5 rounded-full bg-brand" aria-hidden="true" />
-                              {line}
-                            </li>
-                          ),
-                        )}
-                      </ul>
-                    )}
-                    <span
-                      className={
-                        service.featured
-                          ? "mt-auto inline-flex items-center gap-1.5 pt-8 text-sm font-semibold text-brand-dark"
-                          : "mt-4 inline-flex items-center gap-1 text-sm font-semibold text-ink-soft group-hover:text-brand"
-                      }
-                    >
-                      {service.featured ? "Book a mow" : "Details"}
+                      <span className="rounded-full bg-black/30 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider text-sun">
+                        {service.tag}
+                      </span>
+                    </div>
+                    <h3 className="mt-6 font-poster text-5xl font-black text-ink">{service.name}</h3>
+                    <p className="mt-2 max-w-sm text-ink-soft">{service.blurb}</p>
+                    <ul className="mt-6 space-y-2.5 text-sm text-ink">
+                      {service.points.map((line) => (
+                        <li key={line} className="flex items-center gap-2.5">
+                          <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-brand" aria-hidden="true" />
+                          {line}
+                        </li>
+                      ))}
+                    </ul>
+                    <span className="mt-auto inline-flex items-center gap-1.5 pt-8 text-sm font-semibold text-brand">
+                      {service.cta}
                       <ArrowRight
                         className="h-4 w-4 transition-transform group-hover:translate-x-0.5"
                         aria-hidden="true"
@@ -283,7 +254,7 @@ export default async function HomePage() {
             <ul className="mt-8 space-y-4">
               {[
                 { icon: CalendarCheck, title: "Book in a minute", body: "Pick the service, tell us about the yard, add a photo if it helps." },
-                { icon: HandCoins, title: "Know the price first", body: "Flat and per-yard pricing shows before you book. Bigger jobs get a quote." },
+                { icon: HandCoins, title: "Know the price first", body: "Mowing prices show before you book. Tree work gets a quote first." },
                 { icon: MapPinned, title: "Track your Guy", body: "See when they accept, when they're on the way, and when it's done." },
                 { icon: MessageCircle, title: "Message in the app", body: "Gate code, dog in the yard, skip the flower bed. Just tell them." },
               ].map((f) => (

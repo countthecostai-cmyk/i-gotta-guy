@@ -6,6 +6,7 @@ import { ServiceAreaForm } from "@/components/guy/service-area-form";
 import { AvailabilityForm, type AvailabilitySlot } from "@/components/guy/availability-form";
 import { SignOutButton } from "@/components/guy/sign-out-button";
 import { Card } from "@/components/ui/primitives";
+import { OFFERED_SERVICE_SLUGS } from "@/lib/config";
 
 export const metadata = { title: "Profile" };
 
@@ -22,7 +23,7 @@ export default async function GuyProfilePage() {
         ? supabase.from("service_categories").select("*").eq("active", true).order("sort_order")
         : Promise.resolve({ data: [] as { id: string; name: string }[] }),
       canManageOperations
-        ? supabase.from("services").select("*").eq("active", true).order("sort_order")
+        ? supabase.from("services").select("*").eq("active", true).in("slug", OFFERED_SERVICE_SLUGS).order("sort_order")
         : Promise.resolve({ data: [] as { id: string; category_id: string; name: string; pricing_model: string; base_price_cents: number; unit_label: string | null }[] }),
       canManageOperations
         ? supabase.from("guy_services").select("*").eq("guy_id", user!.id)
@@ -96,7 +97,7 @@ export default async function GuyProfilePage() {
               You&apos;ll see every open job either way — toggling a service on just moves those jobs to the top of
               your list.
             </p>
-            <ServicesManager groups={groups} initial={guyServiceState} />
+            <ServicesManager groups={groups.filter((g) => g.services.length > 0)} initial={guyServiceState} />
           </Card>
 
           <Card className="p-5 sm:p-6">

@@ -1,6 +1,6 @@
 import "server-only";
 import { createClient } from "@/lib/supabase/server";
-import { isSupabaseConfigured } from "@/lib/config";
+import { isSupabaseConfigured, OFFERED_SERVICE_SLUGS } from "@/lib/config";
 import { formatCents } from "@/lib/domain/money";
 import type { Database, PricingModel } from "@/types/database";
 
@@ -31,6 +31,7 @@ export async function getActiveServices(): Promise<{
       .from("services")
       .select("*, service_categories(name, slug, icon)")
       .eq("active", true)
+      .in("slug", OFFERED_SERVICE_SLUGS)
       .order("sort_order");
     if (error) throw error;
     return { services: (data as unknown as CatalogService[]) ?? [], configured: true, error: null };
@@ -58,6 +59,7 @@ export async function getServiceBySlug(slug: string): Promise<{
       .select("*, service_categories(name, slug, icon)")
       .eq("slug", slug)
       .eq("active", true)
+      .in("slug", OFFERED_SERVICE_SLUGS)
       .maybeSingle();
     if (error) throw error;
     return { service: (data as unknown as CatalogService) ?? null, configured: true, error: null };

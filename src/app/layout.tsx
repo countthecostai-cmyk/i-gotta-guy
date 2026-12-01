@@ -15,7 +15,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: { default: `${SITE_NAME} Lawn Service — ${SITE_TAGLINE}`, template: `%s | ${SITE_NAME}` },
   description:
-    "I Gotta Guy Lawn Service: mowing, edging, yard cleanup and more from a trusted local Guy. See your price up front, track the job from your phone, pay when it's done.",
+    "I Gotta Guy Lawn Service: lawn mowing and tree trimming from a trusted local Guy. See your price up front, track the job from your phone, pay when it's done.",
   applicationName: SITE_NAME,
   appleWebApp: { capable: true, title: SITE_NAME, statusBarStyle: "black-translucent" },
   icons: {

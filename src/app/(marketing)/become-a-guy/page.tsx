@@ -69,7 +69,7 @@ export default function BecomeAGuyPage() {
             Turn what you&rsquo;re good at into steady work.
           </h1>
           <p className="mt-4 text-lg text-ink-soft">
-            Mowing, hauling, cleaning, fixing — if you&rsquo;re good at it and local, there&rsquo;s demand for
+            Mowing and tree trimming: if you&rsquo;re good at it and local, there&rsquo;s demand for
             it. Set your services, your area, and your schedule, and start accepting jobs.
           </p>
           <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">

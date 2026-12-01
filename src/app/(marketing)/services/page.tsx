@@ -12,7 +12,7 @@ import { getActiveServices, getActiveCategories, type CatalogService } from "@/l
 export const metadata: Metadata = {
   title: "Services",
   description:
-    "Browse everyday local services on I Gotta Guy — lawn care, cleaning, hauling, handyman work, painting, and more.",
+    "Lawn mowing and tree trimming from a local Guy. See what each includes and how booking works.",
   alternates: { canonical: "/services" },
 };
 
@@ -40,13 +40,13 @@ export default async function ServicesPage() {
   const hasContent = services.length > 0;
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
+    <div className="mx-auto max-w-5xl px-4 py-14 sm:px-6 lg:px-8">
       <div className="max-w-2xl">
         <h1 className="font-poster text-5xl font-black leading-[0.95] text-ink sm:text-6xl">
           All services
         </h1>
         <p className="mt-3 text-lg text-ink-soft">
-          Everyday jobs, handled by a local Guy. Pick a service to see what&apos;s included and
+          Lawn mowing and tree trimming, handled by a local Guy. Pick a service to see what&apos;s included and
           how booking works.
         </p>
       </div>
@@ -62,7 +62,7 @@ export default async function ServicesPage() {
           // Live catalog unavailable: still show what we handle instead of
           // an error box. Prices are deliberately left to the live catalog.
           <div>
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid gap-4 sm:grid-cols-2">
               {FEATURED_SERVICES.map((s) => {
                 const Icon = SERVICE_ICONS[s.icon];
                 return (
@@ -102,7 +102,7 @@ export default async function ServicesPage() {
                     </span>
                     <h2 className="font-poster text-3xl font-extrabold text-ink">{group.name}</h2>
                   </div>
-                  <div className="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                  <div className="mt-5 grid gap-5 sm:grid-cols-2">
                     {group.services.map((service) => (
                       <ServiceCard key={service.id} service={service} />
                     ))}

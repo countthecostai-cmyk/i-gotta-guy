@@ -21,7 +21,7 @@ const CUSTOMER_STEPS = [
     icon: Search,
     title: "We match you with a Guy",
     description:
-      "For flat-rate and hourly jobs, you'll see a price right away. Bigger or custom jobs (like junk removal or interior painting) get a real quote from a nearby Guy first.",
+      "For mowing, you'll see a price right away. Tree trimming gets a real quote from a nearby Guy first, so send a photo if you can.",
   },
   {
     icon: Handshake,

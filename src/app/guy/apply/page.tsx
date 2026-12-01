@@ -3,6 +3,7 @@ import { getGuyContext } from "../_lib/data";
 import { ApplyForm } from "@/components/guy/apply-form";
 import type { CategoryGroup } from "@/components/guy/apply-form";
 import { Card } from "@/components/ui/primitives";
+import { OFFERED_SERVICE_SLUGS } from "@/lib/config";
 
 export default async function GuyApplyPage() {
   const { supabase, guyProfile } = await getGuyContext();
@@ -14,7 +15,7 @@ export default async function GuyApplyPage() {
 
   const [{ data: categories }, { data: services }] = await Promise.all([
     supabase.from("service_categories").select("*").eq("active", true).order("sort_order"),
-    supabase.from("services").select("id, category_id, name").eq("active", true).order("sort_order"),
+    supabase.from("services").select("id, category_id, name").eq("active", true).in("slug", OFFERED_SERVICE_SLUGS).order("sort_order"),
   ]);
 
   const groups: CategoryGroup[] = (categories ?? []).map((c) => ({ id: c.id, name: c.name, services: [] }));

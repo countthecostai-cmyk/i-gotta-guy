@@ -9,7 +9,7 @@ export const FAQS: { question: string; answer: string }[] = [
   {
     question: "How much does it cost?",
     answer:
-      "Pricing depends on the service — some jobs are flat-rate, some are hourly, and larger or more custom jobs get a quote from your Guy before any work begins. You always see the price up front, and there are never hidden fees.",
+      "Mowing is priced by the size of your lawn, and you see the price before you book. Tree trimming gets a quote from your Guy before any work begins. Either way, there are never hidden fees.",
   },
   {
     question: "Who are the Guys?",
@@ -88,13 +88,13 @@ export const TESTIMONIALS: { quote: string; name: string; detail: string }[] = [
     quote:
       "I like that I know the price before anyone shows up. No surprises, no upselling at the door.",
     name: "Sample review",
-    detail: "Customer · Yard Cleanup",
+    detail: "Customer · Tree Trimming",
   },
   {
     quote:
       "As a Guy, I pick my own area and hours. Jobs come in, I take what fits, and getting paid is simple.",
     name: "Sample review",
-    detail: "Guy · Lawn & Yard",
+    detail: "Guy · Lawn & Trees",
   },
 ];
 
@@ -105,14 +105,14 @@ export const HOW_IT_WORKS_STEPS: { title: string; description: string }[] = [
   },
   {
     title: "See your price",
-    description: "Flat-rate and hourly jobs show a price instantly. Bigger jobs get a quote from your Guy first.",
+    description: "Mowing shows a price right away. Tree work gets a quote from your Guy first.",
   },
   {
     title: "A Guy takes the job",
     description: "A local Guy accepts, and you can track their status and message them right in the app.",
   },
   {
-    title: "It gets done — you pay when it's done",
+    title: "It gets done, then you pay",
     description: "Your Guy completes the work, you review the job, and payment (plus tip, if you'd like) is handled securely.",
   },
 ];
@@ -127,26 +127,36 @@ export const FEATURED_SERVICES: {
   name: string;
   slug: string;
   blurb: string;
-  icon: "mow" | "leaf" | "tree" | "spray" | "truck" | "wrench";
-  featured?: boolean;
+  icon: "mow" | "tree";
+  tag: string;
+  points: string[];
+  cta: string;
 }[] = [
-  { name: "Lawn Mowing", slug: "lawn-mowing", blurb: "Mow, edge, and blow off. Clean lines every visit.", icon: "mow", featured: true },
-  { name: "Yard Cleanup", slug: "yard-cleanup", blurb: "Leaves, debris, and overgrowth, gone.", icon: "leaf" },
-  { name: "Tree Trimming", slug: "tree-trimming", blurb: "Trim, shape, or take down branches.", icon: "tree" },
-  { name: "Pressure Washing", slug: "pressure-washing", blurb: "Driveways, siding, and patios like new.", icon: "spray" },
-  { name: "Junk Removal", slug: "junk-removal", blurb: "Haul it away, no questions asked.", icon: "truck" },
-  { name: "General Handyman", slug: "general-handyman", blurb: "Small repairs and fixes around the house.", icon: "wrench" },
+  {
+    name: "Lawn Mowing",
+    slug: "lawn-mowing",
+    blurb: "Mow, edge, and blow off. Clean lines every visit.",
+    icon: "mow",
+    tag: "Our bread and butter",
+    points: ["Mow, edge & blow off", "Front, back & side yards", "Overgrown? Just tell us when you book"],
+    cta: "Book a mow",
+  },
+  {
+    name: "Tree Trimming",
+    slug: "tree-trimming",
+    blurb: "Trim, shape, and clear the branches you don't want.",
+    icon: "tree",
+    tag: "Quoted per job",
+    points: ["Trim and shape trees and shrubs", "Clear dead or overhanging branches", "Send a photo, get a quote first"],
+    cta: "Get a quote",
+  },
 ];
 
 export const MARQUEE_ITEMS = [
   "Lawn mowing",
   "Edging",
-  "Yard cleanup",
+  "Blow off",
   "Tree trimming",
-  "Pressure washing",
-  "Junk removal",
-  "Hauling",
-  "Handyman",
-  "Moving help",
-  "Painting",
+  "Shaping",
+  "Branch removal",
 ];

@@ -12,7 +12,7 @@ const STATS = [
 
 const JOBS = [
   { service: "Lawn Mowing", who: "Jordan → Marcus", status: "On the way", tone: "brand" as const },
-  { service: "Yard Cleanup", who: "Priya → Dev", status: "In progress", tone: "trust" as const },
+  { service: "Tree Trimming", who: "Priya → Dev", status: "In progress", tone: "trust" as const },
   { service: "Tree Trimming", who: "Sam → unassigned", status: "Waiting", tone: "warn" as const },
   { service: "Lawn Mowing", who: "Alex → Marcus", status: "Done", tone: "muted" as const },
 ];

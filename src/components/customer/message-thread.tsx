@@ -22,11 +22,14 @@ export function MessageThread({
   currentUserId,
   messages,
   guyAssigned,
+  disabledReason,
 }: {
   jobId: string;
   currentUserId: string;
   messages: MessageData[];
   guyAssigned: boolean;
+  /** When set, sending is turned off (for example after a block) and this note shows instead. */
+  disabledReason?: string;
 }) {
   const router = useRouter();
   const [body, setBody] = useState("");
@@ -94,6 +97,9 @@ export function MessageThread({
         <div ref={bottomRef} />
       </div>
       {error && <p className="mt-2 text-sm text-danger">{error}</p>}
+      {disabledReason ? (
+        <p className="mt-2 text-sm text-ink-soft">{disabledReason}</p>
+      ) : (
       <div className="mt-2 flex items-end gap-2">
         <Textarea
           rows={1}
@@ -112,6 +118,7 @@ export function MessageThread({
           <Send className="h-4 w-4" />
         </Button>
       </div>
+      )}
     </div>
   );
 }

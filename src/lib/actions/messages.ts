@@ -3,6 +3,7 @@
 import { z } from "zod";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { notify } from "./notifications";
 import { ActionError } from "./errors";
 
@@ -21,6 +22,15 @@ export async function sendMessage(input: z.infer<typeof schema>) {
   if (!job.guy_id) throw new ActionError("No Guy is assigned to this job yet.");
 
   const recipientId = job.customer_id === user.id ? job.guy_id : job.customer_id;
+  if (!recipientId) throw new ActionError("This person's account is no longer active.");
+
+  // Blocks work both ways: neither side can message the other (guideline 1.2).
+  const { data: blocks } = await createAdminClient()
+    .from("user_blocks")
+    .select("blocker_id")
+    .or(`and(blocker_id.eq.${user.id},blocked_id.eq.${recipientId}),and(blocker_id.eq.${recipientId},blocked_id.eq.${user.id})`)
+    .limit(1);
+  if (blocks && blocks.length > 0) throw new ActionError("Messaging is turned off between you and this person.");
 
   const { error } = await supabase.from("messages").insert({ job_id: parsed.jobId, sender_id: user.id, recipient_id: recipientId, body: parsed.body });
   if (error) throw new ActionError(error.message);

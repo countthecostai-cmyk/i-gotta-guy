@@ -14,16 +14,18 @@ export const metadata = {
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   const { profile, admin } = await requireAdminContext();
 
-  const [{ count: pendingGuys }, { count: openDisputes }, { count: openTickets }] = await Promise.all([
+  const [{ count: pendingGuys }, { count: openDisputes }, { count: openTickets }, { count: openReports }] = await Promise.all([
     admin.from("guy_profiles").select("id", { count: "exact", head: true }).eq("status", "pending"),
     admin.from("jobs").select("id", { count: "exact", head: true }).eq("status", "DISPUTED"),
     admin.from("support_tickets").select("id", { count: "exact", head: true }).in("status", ["open", "in_progress"]),
+    admin.from("content_reports").select("id", { count: "exact", head: true }).eq("status", "open"),
   ]);
 
   const badges: Partial<Record<string, number>> = {
     Guys: pendingGuys ?? 0,
     Disputes: openDisputes ?? 0,
     Support: openTickets ?? 0,
+    Reports: openReports ?? 0,
   };
 
   return (

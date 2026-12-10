@@ -214,7 +214,11 @@ export function SignupForm({ role, next }: { role: Role; next: string | null }) 
             {isPending ? "Creating account…" : copy.cta}
           </Button>
           <p className="text-center text-xs text-ink-soft">
-            By continuing you agree to receive job-related communications from {role === "guy" ? "customers" : "your Guy"} and I Gotta Guy.
+            By creating an account you agree to our{" "}
+            <Link href="/terms" className="underline hover:text-ink">Terms of Service</Link>, including our zero tolerance
+            for abusive content, and our{" "}
+            <Link href="/privacy" className="underline hover:text-ink">Privacy Policy</Link>, and to receive job-related
+            messages from {role === "guy" ? "customers" : "your Guy"} and I Gotta Guy.
           </p>
         </form>
       )}

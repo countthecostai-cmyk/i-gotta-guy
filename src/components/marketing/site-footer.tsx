@@ -24,7 +24,9 @@ const FOOTER_LINKS: { heading: string; links: { href: string; label: string }[] 
     heading: "Company",
     links: [
       { href: "/demo", label: "Take the app tour" },
-      { href: "/faq", label: "Support" },
+      { href: "/support", label: "Support" },
+      { href: "/privacy", label: "Privacy Policy" },
+      { href: "/terms", label: "Terms of Service" },
       { href: "/login", label: "Log in" },
     ],
   },

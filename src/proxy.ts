@@ -4,6 +4,19 @@ import type { Database } from "@/types/database";
 
 const PROTECTED_PREFIXES = ["/app", "/guy", "/admin"];
 
+// The iPhone app loads this site with "IGottaGuyApp" added to its user agent
+// (see capacitor.config.ts). Inside the app we skip the marketing home page
+// and the sample-data tour and go straight to sign-in or the person's home.
+const NATIVE_APP_UA = "IGottaGuyApp";
+
+function isNativeApp(request: NextRequest): boolean {
+  return (request.headers.get("user-agent") ?? "").includes(NATIVE_APP_UA);
+}
+
+function isNativeEntryPath(path: string): boolean {
+  return path === "/" || path === "/demo" || path.startsWith("/demo/");
+}
+
 // Plain `path.startsWith(p)` would also match "/apple-icon" against "/app"
 // (it's a literal character prefix) and incorrectly gate it behind login —
 // require an exact segment match instead.
@@ -49,6 +62,13 @@ export async function proxy(request: NextRequest) {
   } = await supabase.auth.getUser();
 
   const path = request.nextUrl.pathname;
+
+  if (isNativeApp(request) && isNativeEntryPath(path)) {
+    if (!user) return NextResponse.redirect(new URL("/login", request.url));
+    const { data: profile } = await supabase.from("profiles").select("role").eq("id", user.id).single();
+    const home = profile?.role === "admin" ? "/admin" : profile?.role === "guy" ? "/guy" : "/app";
+    return NextResponse.redirect(new URL(home, request.url));
+  }
 
   if (isProtectedPath(path) && !user) {
     const loginUrl = new URL("/login", request.url);

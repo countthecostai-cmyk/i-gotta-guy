@@ -5,6 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 import { Card } from "@/components/ui/primitives";
 import { ProfileForm } from "@/components/customer/profile-form";
 import { SignOutButton } from "@/components/customer/sign-out-button";
+import { DeleteAccount } from "@/components/safety/delete-account";
 
 export const metadata = { title: "Your profile" };
 
@@ -36,7 +37,18 @@ export default async function ProfilePage() {
         </Card>
       </Link>
 
+      <Card className="divide-y divide-line">
+        <Link href="/terms" className="flex items-center justify-between gap-3 p-4 text-sm font-medium text-ink hover:text-brand">
+          Terms of Service <ChevronRight className="h-4 w-4 text-ink-soft" />
+        </Link>
+        <Link href="/privacy" className="flex items-center justify-between gap-3 p-4 text-sm font-medium text-ink hover:text-brand">
+          Privacy Policy <ChevronRight className="h-4 w-4 text-ink-soft" />
+        </Link>
+      </Card>
+
       <SignOutButton />
+
+      <DeleteAccount />
     </div>
   );
 }

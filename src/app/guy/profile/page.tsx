@@ -5,6 +5,8 @@ import { ServicesManager, type CategoryGroup, type GuyServiceState } from "@/com
 import { ServiceAreaForm } from "@/components/guy/service-area-form";
 import { AvailabilityForm, type AvailabilitySlot } from "@/components/guy/availability-form";
 import { SignOutButton } from "@/components/guy/sign-out-button";
+import { DeleteAccount } from "@/components/safety/delete-account";
+import Link from "next/link";
 import { Card } from "@/components/ui/primitives";
 import { OFFERED_SERVICE_SLUGS } from "@/lib/config";
 
@@ -119,6 +121,14 @@ export default async function GuyProfilePage() {
         </div>
         <SignOutButton />
       </Card>
+
+      <Card className="flex flex-wrap gap-x-6 gap-y-2 p-5 text-sm sm:p-6">
+        <Link href="/guy/support" className="font-medium text-ink hover:text-brand">Help &amp; support</Link>
+        <Link href="/terms" className="font-medium text-ink hover:text-brand">Terms of Service</Link>
+        <Link href="/privacy" className="font-medium text-ink hover:text-brand">Privacy Policy</Link>
+      </Card>
+
+      <DeleteAccount isGuy />
     </div>
   );
 }

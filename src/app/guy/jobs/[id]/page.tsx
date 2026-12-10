@@ -12,6 +12,7 @@ import { AcceptJobButton } from "@/components/guy/accept-job-button";
 import { OfferThreadPanel, type OfferThreadData } from "@/components/guy/offer-thread-panel";
 import { JobStatusActions } from "@/components/guy/job-status-actions";
 import { MessageThread, type ThreadMessage } from "@/components/guy/message-thread";
+import { SafetyActions } from "@/components/safety/safety-actions";
 import { PhotoUploader, type JobPhotoData } from "@/components/guy/photo-uploader";
 import { isSafeImageUrl } from "@/lib/domain/safe-url";
 import { jobDisplayTitle } from "@/lib/domain/job-display";
@@ -70,6 +71,15 @@ export default async function GuyJobDetailPage({ params }: { params: Promise<{ i
             .maybeSingle()
         : Promise.resolve({ data: null }),
     ]);
+
+  // Report and block (App Store guideline 1.2): hide a blocked customer's messages.
+  const customerId = job.customer_id as string | null;
+  const { data: myBlock } =
+    isMine && customerId
+      ? await supabase.from("user_blocks").select("blocked_id").eq("blocker_id", user!.id).eq("blocked_id", customerId).maybeSingle()
+      : { data: null };
+  const blockedByMe = Boolean(myBlock);
+  const visibleMessages = ((messageRows as ThreadMessage[] | null) ?? []).filter((m) => !blockedByMe || m.sender_id === user!.id);
 
   const myThread: OfferThreadData | null = myThreadRows.data
     ? {
@@ -263,9 +273,15 @@ export default async function GuyJobDetailPage({ params }: { params: Promise<{ i
             <h2 className="mb-3 text-sm font-semibold text-ink">Messages</h2>
             <MessageThread
               jobId={job.id}
-              messages={(messageRows as ThreadMessage[] | null) ?? []}
+              messages={visibleMessages}
               currentUserId={user!.id}
+              disabledReason={blockedByMe ? "You blocked this customer, so messaging is off. Unblock below to message again." : undefined}
             />
+            {customerId && (
+              <div className="mt-3">
+                <SafetyActions otherUserId={customerId} otherLabel="this customer" jobId={job.id} blockedByMe={blockedByMe} />
+              </div>
+            )}
           </Card>
 
           {REVIEWABLE_STATUSES.includes(job.status as JobStatus) && (

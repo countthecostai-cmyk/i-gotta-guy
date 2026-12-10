@@ -1,0 +1,20 @@
+{
+  "name": "i-gotta-guy-ios",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "iPhone app shell for I Gotta Guy. Loads the live site in a native WebView (see capacitor.config.ts). Built in GitHub Actions; see IOS_SETUP.md.",
+  "scripts": {
+    "ios:add": "cap add ios && node scripts/patch-ios.mjs",
+    "ios:sync": "cap sync ios",
+    "ios:open": "cap open ios"
+  },
+  "dependencies": {
+    "@capacitor/core": "^8.5.2",
+    "@capacitor/ios": "^8.5.2"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^8.5.2",
+    "sharp": "^0.34.5"
+  }
+}

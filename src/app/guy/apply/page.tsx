@@ -3,6 +3,7 @@ import { getGuyContext } from "../_lib/data";
 import { ApplyForm } from "@/components/guy/apply-form";
 import type { CategoryGroup } from "@/components/guy/apply-form";
 import { Card } from "@/components/ui/primitives";
+import { DeleteAccount } from "@/components/safety/delete-account";
 import { OFFERED_SERVICE_SLUGS } from "@/lib/config";
 
 export default async function GuyApplyPage() {
@@ -39,6 +40,9 @@ export default async function GuyApplyPage() {
       <Card className="p-6 sm:p-8">
         <ApplyForm groups={nonEmptyGroups} />
       </Card>
+      <div className="mt-6">
+        <DeleteAccount isGuy />
+      </div>
     </div>
   );
 }

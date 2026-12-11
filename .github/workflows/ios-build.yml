@@ -7,7 +7,8 @@ name: iOS Build
 # Needs (Settings > Secrets and variables > Actions):
 #   secrets: APP_STORE_CONNECT_API_KEY_ID, APP_STORE_CONNECT_API_ISSUER_ID,
 #            APP_STORE_CONNECT_API_KEY_BASE64 (the .p8 file, base64 or raw)
-#   variables: APPLE_TEAM_ID (the publishing developer account's team ID)
+#   team: same Apple developer account as Connect Clinician and PaddlePerk (FD3ZZ9BJ6A);
+#   a repository variable APPLE_TEAM_ID overrides it
 # See mobile/IOS_SETUP.md.
 
 on:
@@ -28,7 +29,7 @@ jobs:
   build-ios:
     runs-on: macos-15
     env:
-      APPLE_TEAM_ID: ${{ vars.APPLE_TEAM_ID }}
+      APPLE_TEAM_ID: ${{ vars.APPLE_TEAM_ID || 'FD3ZZ9BJ6A' }}
       IGG_BUNDLE_ID: ${{ github.event.inputs.bundle_id }}
       IGG_APP_URL: https://igottaguy.softwarely.ai
     defaults:

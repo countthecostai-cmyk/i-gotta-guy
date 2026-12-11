@@ -6,21 +6,22 @@ runner, the same way Connect Clinician ships. No Mac is needed for normal builds
 
 ## One-time setup (Andre)
 
-1. **Pick the Apple developer account** that publishes the app. Its legal name
-   shows on the App Store as the seller.
+1. **Apple developer account:** the same one that publishes Connect Clinician
+   and PaddlePerk (team ID `FD3ZZ9BJ6A`, already set in the workflow). Its legal
+   name shows on the App Store as the seller.
 2. **Register the bundle ID** in the Apple Developer portal
    (Certificates, Identifiers & Profiles > Identifiers > +, App IDs > App).
    Suggested: `com.softwarely.igottaguy`. No extra capabilities are needed.
 3. **Create the app record** in App Store Connect (Apps > + > New App):
    platform iOS, name `I Gotta Guy` (or the backup name in the listing doc),
    primary language English (U.S.), the bundle ID above, SKU `igottaguy-ios`.
-4. **API key**: reuse the App Store Connect API key from Connect Clinician if the
-   app is in the same developer account, or create one (Users and Access >
-   Integrations > App Store Connect API, role App Manager).
+4. **API key**: reuse the App Store Connect API key that Connect Clinician's
+   builds use (same account). GitHub never shows a saved secret again, so copy
+   the three values from wherever you kept them when you set up Connect Clinician.
 5. In the `i-gotta-guy` GitHub repo, Settings > Secrets and variables > Actions:
    - secrets `APP_STORE_CONNECT_API_KEY_ID`, `APP_STORE_CONNECT_API_ISSUER_ID`,
      `APP_STORE_CONNECT_API_KEY_BASE64` (the .p8 file contents)
-   - variable `APPLE_TEAM_ID` (Membership details > Team ID)
+   - no team ID variable is needed
 
 ## Before every build
 

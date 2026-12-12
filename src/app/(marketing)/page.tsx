@@ -3,28 +3,16 @@ import Link from "next/link";
 import {
   ArrowRight,
   BadgeCheck,
-  CalendarCheck,
   Clock,
   HandCoins,
-  MapPinned,
-  MessageCircle,
-  Smartphone,
-  Star,
   TreePalm,
 } from "lucide-react";
 import { LinkButton } from "@/components/marketing/link-button";
-import { FaqItem } from "@/components/marketing/faq-item";
-import { PhonePreview } from "@/components/marketing/home/phone-preview";
 import { BrandIcon } from "@/components/ui/brand-mark";
 import { SERVICE_ICONS } from "@/lib/marketing/service-icons";
-import { isSupabaseConfigured } from "@/lib/config";
-import { createClient } from "@/lib/supabase/server";
 import {
-  FAQS,
   FEATURED_SERVICES,
   HOW_IT_WORKS_STEPS,
-  MARQUEE_ITEMS,
-  TESTIMONIALS,
 } from "@/lib/marketing/content";
 
 export const metadata: Metadata = {
@@ -33,19 +21,6 @@ export const metadata: Metadata = {
     "Lawn mowing and tree trimming from a trusted local Guy. See your price up front, track the job from your phone, and pay when it's done.",
   alternates: { canonical: "/" },
 };
-
-async function getIsSignedIn() {
-  if (!isSupabaseConfigured) return false;
-  try {
-    const supabase = await createClient();
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
-    return !!user;
-  } catch {
-    return false;
-  }
-}
 
 
 function SectionEyebrow({ children }: { children: React.ReactNode }) {
@@ -58,8 +33,9 @@ function SectionEyebrow({ children }: { children: React.ReactNode }) {
 }
 
 export default async function HomePage() {
-  const isSignedIn = await getIsSignedIn();
-  const requestHref = isSignedIn ? "/app" : "/signup";
+  // Customers can browse and price a job without an account, so every
+  // booking button goes straight into the app.
+  const requestHref = "/app";
 
   return (
     <>
@@ -120,25 +96,10 @@ export default async function HomePage() {
 
           <div className="relative mx-auto flex w-full max-w-md justify-center lg:max-w-none">
             <div className="glow-lime absolute inset-0 scale-110" aria-hidden="true" />
-            <BrandIcon className="animate-float-slow relative h-auto w-[78%] max-w-[440px] drop-shadow-[0_30px_60px_rgba(0,0,0,0.6)]" />
+            <BrandIcon className="relative h-auto w-[78%] max-w-[440px] drop-shadow-[0_30px_60px_rgba(0,0,0,0.6)]" />
           </div>
         </div>
       </section>
-
-      {/* ---------------- Service marquee ---------------- */}
-      <div className="overflow-hidden border-b border-line bg-brand py-3.5" aria-hidden="true">
-        <div className="animate-marquee flex w-max gap-8 whitespace-nowrap">
-          {[...MARQUEE_ITEMS, ...MARQUEE_ITEMS].map((item, i) => (
-            <span
-              key={`${item}-${i}`}
-              className="flex items-center gap-8 font-poster text-lg font-extrabold text-on-brand"
-            >
-              {item}
-              <TreePalm className="h-4 w-4 opacity-60" />
-            </span>
-          ))}
-        </div>
-      </div>
 
       {/* ---------------- Services ---------------- */}
       <section className="border-b border-line">
@@ -231,136 +192,6 @@ export default async function HomePage() {
               </li>
             ))}
           </ol>
-        </div>
-      </section>
-
-      {/* ---------------- The app ---------------- */}
-      <section className="relative isolate overflow-hidden border-b border-line">
-        <div className="glow-lime absolute -left-60 top-10 -z-10 h-[620px] w-[620px] opacity-60" aria-hidden="true" />
-        <div className="mx-auto grid max-w-7xl items-center gap-14 px-4 py-20 sm:px-6 lg:grid-cols-2 lg:px-8">
-          <div className="order-2 lg:order-1">
-            <PhonePreview />
-          </div>
-          <div className="order-1 lg:order-2">
-            <SectionEyebrow>The app</SectionEyebrow>
-            <h2 className="mt-3 font-poster text-5xl font-black text-ink sm:text-6xl">
-              Your lawn guy, <span className="text-grass">in your pocket.</span>
-            </h2>
-            <p className="mt-4 max-w-lg text-ink-soft">
-              No phone tag, no waiting on a callback. Everything about the job lives in one place,
-              from the first request to the tip.
-            </p>
-            <ul className="mt-8 space-y-4">
-              {[
-                { icon: CalendarCheck, title: "Book in a minute", body: "Pick the service, tell us about the yard, add a photo if it helps." },
-                { icon: HandCoins, title: "Know the price first", body: "Mowing prices show before you book. Tree work gets a quote first." },
-                { icon: MapPinned, title: "Track your Guy", body: "See when they accept, when they're on the way, and when it's done." },
-                { icon: MessageCircle, title: "Message in the app", body: "Gate code, dog in the yard, skip the flower bed. Just tell them." },
-              ].map((f) => (
-                <li key={f.title} className="flex gap-4">
-                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-brand-light text-brand">
-                    <f.icon className="h-5 w-5" aria-hidden="true" />
-                  </span>
-                  <div>
-                    <p className="font-display font-bold text-ink">{f.title}</p>
-                    <p className="text-sm text-ink-soft">{f.body}</p>
-                  </div>
-                </li>
-              ))}
-            </ul>
-            <div className="mt-9 flex flex-col gap-3 sm:flex-row sm:items-center">
-              <LinkButton href={requestHref} size="lg">
-                <Smartphone className="h-5 w-5" aria-hidden="true" />
-                Open the app
-              </LinkButton>
-              <p className="text-xs text-ink-soft">
-                Works in any phone browser. Tap Share, then &ldquo;Add to Home Screen&rdquo; to keep it like an app.
-              </p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* ---------------- Reviews (samples) ---------------- */}
-      <section className="border-b border-line bg-paper-raised">
-        <div className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
-          <div className="flex flex-wrap items-end justify-between gap-4">
-            <div>
-              <SectionEyebrow>Reviews</SectionEyebrow>
-              <h2 className="mt-3 font-poster text-5xl font-black text-ink sm:text-6xl">
-                What it&rsquo;s <span className="text-grass">like.</span>
-              </h2>
-            </div>
-            <p className="max-w-sm text-sm text-ink-soft">
-              Sample reviews showing the experience we&rsquo;re building. Real customer reviews will
-              show here as jobs get rated.
-            </p>
-          </div>
-          <div className="mt-10 grid gap-5 md:grid-cols-3">
-            {TESTIMONIALS.map((t) => (
-              <figure key={t.quote} className="flex flex-col rounded-3xl border border-line bg-paper p-7">
-                <div className="flex gap-0.5 text-brand" aria-hidden="true">
-                  {Array.from({ length: 5 }).map((_, i) => (
-                    <Star key={i} className="h-4 w-4 fill-current" />
-                  ))}
-                </div>
-                <blockquote className="mt-4 flex-1 text-[15px] leading-relaxed text-ink">
-                  &ldquo;{t.quote}&rdquo;
-                </blockquote>
-                <figcaption className="mt-6 flex items-center justify-between border-t border-line pt-4 text-xs text-ink-soft">
-                  <span>{t.detail}</span>
-                  <span className="rounded-full bg-ink/5 px-2 py-0.5 font-semibold uppercase tracking-wider">
-                    Sample
-                  </span>
-                </figcaption>
-              </figure>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ---------------- Service area ---------------- */}
-      <section className="border-b border-line">
-        <div className="mx-auto grid max-w-7xl gap-5 px-4 py-20 sm:px-6 lg:px-8">
-          <div className="relative overflow-hidden rounded-3xl border border-line bg-paper-raised p-8 sm:p-10">
-            <div className="mow-stripes absolute inset-0" aria-hidden="true" />
-            <div className="relative">
-              <MapPinned className="h-8 w-8 text-brand" aria-hidden="true" />
-              <h3 className="mt-5 font-poster text-4xl font-black text-ink">Local Guys. Your street.</h3>
-              <p className="mt-3 max-w-md text-ink-soft">
-                Every Guy sets the neighborhoods they cover. Put in your address when you book and
-                we&rsquo;ll match you with someone close by, not a crew from across town.
-              </p>
-              <LinkButton href={requestHref} variant="outline" className="mt-7">
-                Check my address
-              </LinkButton>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* ---------------- FAQ ---------------- */}
-      <section className="border-b border-line bg-paper-raised">
-        <div className="mx-auto grid max-w-7xl gap-10 px-4 py-20 sm:px-6 lg:grid-cols-[0.8fr_1.2fr] lg:px-8">
-          <div>
-            <SectionEyebrow>Questions</SectionEyebrow>
-            <h2 className="mt-3 font-poster text-5xl font-black text-ink sm:text-6xl">
-              Good <span className="text-grass">questions.</span>
-            </h2>
-            <p className="mt-3 text-ink-soft">The stuff people ask before their first booking.</p>
-            <Link
-              href="/faq"
-              className="mt-6 inline-flex items-center gap-1.5 text-sm font-semibold text-brand hover:text-brand-dark"
-            >
-              See all FAQs
-              <ArrowRight className="h-4 w-4" aria-hidden="true" />
-            </Link>
-          </div>
-          <div className="space-y-3">
-            {FAQS.slice(0, 5).map((faq) => (
-              <FaqItem key={faq.question} question={faq.question} answer={faq.answer} />
-            ))}
-          </div>
         </div>
       </section>
 

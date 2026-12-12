@@ -25,8 +25,8 @@ export default async function RequestServicePage({
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  // Guests can open the form and see the price; signing in is asked for
-  // only when they go to book (see RequestForm's guest mode).
+  // Guests can book without an account: RequestForm's guest mode asks for
+  // name, phone, email and address, and the Guy calls or texts to confirm.
 
   const { data: serviceRaw, error: serviceErr } = await supabase
     .from("services")
@@ -67,6 +67,12 @@ export default async function RequestServicePage({
     ? { fee_type: feeRuleRow.fee_type as "percent" | "flat", fee_value: feeRuleRow.fee_value, min_fee_cents: feeRuleRow.min_fee_cents }
     : { fee_type: "percent", fee_value: 15, min_fee_cents: 300 };
 
+  let customerPhone: string | null = null;
+  if (user) {
+    const { data: me } = await supabase.from("profiles").select("phone").eq("id", user.id).maybeSingle();
+    customerPhone = me?.phone ?? null;
+  }
+
   let prefill: RebookPrefill | null = null;
   if (rebookFrom && user) {
     const { data: pastJob } = await supabase
@@ -104,6 +110,7 @@ export default async function RequestServicePage({
       feeRule={feeRule}
       prefill={prefill}
       guest={!user}
+      customerPhone={customerPhone}
     />
   );
 }

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { ArrowLeft, MapPin, Navigation, Package, Zap } from "lucide-react";
+import { ArrowLeft, MapPin, MessageSquare, Navigation, Package, Phone, Zap } from "lucide-react";
 import { getGuyContext, guyStatusKind } from "../../_lib/data";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { formatCents } from "@/lib/domain/money";
@@ -45,7 +45,7 @@ export default async function GuyJobDetailPage({ params }: { params: Promise<{ i
   const isOpenPool = job.status === "MATCHING" && job.guy_id === null;
   const isQuoteJob = job.services?.pricing_model === "quote";
 
-  const [{ data: addonRows }, addressResult, { data: messageRows }, { data: photoRows }, { data: existingReview }, myThreadRows] =
+  const [{ data: addonRows }, addressResult, { data: messageRows }, { data: photoRows }, { data: existingReview }, myThreadRows, customerContact] =
     await Promise.all([
       job.addon_ids.length
         ? supabase.from("service_addons").select("id, name, price_cents").in("id", job.addon_ids)
@@ -70,6 +70,7 @@ export default async function GuyJobDetailPage({ params }: { params: Promise<{ i
             .limit(1)
             .maybeSingle()
         : Promise.resolve({ data: null }),
+      isMine ? fetchCustomerContactForAssignedGuy(job.id, user!.id) : Promise.resolve(null),
     ]);
 
   // Report and block (App Store guideline 1.2): hide a blocked customer's messages.
@@ -119,6 +120,37 @@ export default async function GuyJobDetailPage({ params }: { params: Promise<{ i
           {job.city}, {job.state} {job.postal_code}
         </p>
       </div>
+
+      {isMine && customerContact && (
+        <Card className="p-4">
+          <h2 className="mb-2 text-sm font-semibold text-ink">Customer</h2>
+          <p className="font-display text-lg font-bold text-ink">{customerContact.name || "Customer"}</p>
+          {customerContact.phone ? (
+            <>
+              <p className="mt-1 text-sm text-ink-soft">Call or text to confirm the time.</p>
+              <a href={`tel:${customerContact.phone.replace(/[^\d+]/g, "")}`} className="mt-1 block font-display text-2xl font-bold text-trust-dark hover:opacity-80">
+                {customerContact.phone}
+              </a>
+              <div className="mt-3 flex gap-2">
+                <a
+                  href={`tel:${customerContact.phone.replace(/[^\d+]/g, "")}`}
+                  className="tap-target inline-flex flex-1 items-center justify-center gap-1.5 rounded-full bg-brand px-4 py-2.5 text-sm font-semibold text-on-brand hover:bg-brand-dark"
+                >
+                  <Phone className="h-4 w-4" /> Call
+                </a>
+                <a
+                  href={`sms:${customerContact.phone.replace(/[^\d+]/g, "")}`}
+                  className="tap-target inline-flex flex-1 items-center justify-center gap-1.5 rounded-full border border-line px-4 py-2.5 text-sm font-semibold text-ink hover:bg-paper"
+                >
+                  <MessageSquare className="h-4 w-4" /> Text
+                </a>
+              </div>
+            </>
+          ) : (
+            <p className="mt-1 text-sm text-ink-soft">No phone number on file. Use messages below to confirm the time.</p>
+          )}
+        </Card>
+      )}
 
       {isMine && addressResult?.line1 && (
         <div className="rounded-2xl border border-line bg-paper-raised px-4 py-3">
@@ -332,6 +364,24 @@ async function fetchAddressForAssignedGuy(addressId: string, jobId: string, guyI
     return data;
   } catch {
     // Supabase not configured (service role key missing) — degrade gracefully.
+    return null;
+  }
+}
+
+/**
+ * The customer's name and phone for the job's assigned Guy, so they can call
+ * or text to confirm. Same gate as the address above: profiles RLS only lets
+ * a user read their own row, so this admin read first checks the caller is
+ * the assigned Guy. Open-pool Guys never see it.
+ */
+async function fetchCustomerContactForAssignedGuy(jobId: string, guyId: string) {
+  try {
+    const admin = createAdminClient();
+    const { data: job } = await admin.from("jobs").select("guy_id, customer_id").eq("id", jobId).single();
+    if (job?.guy_id !== guyId || !job.customer_id) return null;
+    const { data } = await admin.from("profiles").select("full_name, phone").eq("id", job.customer_id).maybeSingle();
+    return data ? { name: data.full_name, phone: data.phone } : null;
+  } catch {
     return null;
   }
 }

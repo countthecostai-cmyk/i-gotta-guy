@@ -11,6 +11,7 @@ import { calculatePricing, type PlatformFeeRule } from "@/lib/domain/pricing";
 import { formatCents } from "@/lib/domain/money";
 import { createJobRequest } from "@/lib/actions/jobs";
 import { ActionError } from "@/lib/actions/errors";
+import { startGuestBooking, saveMyPhone } from "@/lib/actions/guest";
 import { createClient } from "@/lib/supabase/client";
 import type { Database, RequestField } from "@/types/database";
 import { CategoryIcon } from "./service-icon";
@@ -60,6 +61,7 @@ export function RequestForm({
   feeRule,
   prefill,
   guest = false,
+  customerPhone = null,
 }: {
   service: RequestableService;
   addons: RequestableAddon[];
@@ -68,6 +70,8 @@ export function RequestForm({
   prefill: RebookPrefill | null;
   /** Not signed in: they can fill the form and see the price, then sign in to book. */
   guest?: boolean;
+  /** The signed-in customer's phone on file, if any. Asked for at booking when missing. */
+  customerPhone?: string | null;
 }) {
   const router = useRouter();
   const [step, setStep] = useState<"form" | "review">("form");
@@ -95,6 +99,25 @@ export function RequestForm({
   const [formError, setFormError] = useState<string | null>(null);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const [needsSignIn, setNeedsSignIn] = useState(false);
+  // Guest booking: no account or code. The Guy calls or texts to confirm.
+  const [guestInfo, setGuestInfo] = useState({
+    fullName: "",
+    phone: "",
+    email: "",
+    line1: "",
+    line2: "",
+    city: "Corpus Christi",
+    state: "TX",
+    postalCode: "",
+  });
+  const [guestAddressId, setGuestAddressId] = useState<string | null>(null);
+  const [phoneInput, setPhoneInput] = useState("");
+  const askPhone = !guest && !customerPhone;
+
+  function updateGuest(key: keyof typeof guestInfo, value: string) {
+    setGuestInfo((prev) => ({ ...prev, [key]: value }));
+  }
 
   const quantity = useMemo(
     () => inferQuantity(service.pricing_model, service.request_fields, details),
@@ -153,9 +176,24 @@ export function RequestForm({
 
   function goToReview() {
     setFormError(null);
-    if (!selectedAddressId) {
-      setFormError("Please choose or add a service address.");
-      return;
+    if (guest) {
+      const g = guestInfo;
+      if (!g.fullName.trim()) return setFormError("Enter your name.");
+      if (g.phone.replace(/\D/g, "").replace(/^1(?=\d{10}$)/, "").length !== 10)
+        return setFormError("Enter a 10 digit phone number so your Guy can reach you.");
+      if (!/^\S+@\S+\.\S+$/.test(g.email.trim())) return setFormError("Enter a valid email for your receipt.");
+      if (!g.line1.trim()) return setFormError("Enter your street address.");
+      if (!g.city.trim() || !g.state.trim()) return setFormError("Enter your city and state.");
+      if (!/^\d{5}(-\d{4})?$/.test(g.postalCode.trim())) return setFormError("Enter a 5 digit ZIP code.");
+    } else {
+      if (!selectedAddressId) {
+        setFormError("Please choose or add a service address.");
+        return;
+      }
+      if (askPhone && phoneInput.replace(/\D/g, "").replace(/^1(?=\d{10}$)/, "").length !== 10) {
+        setFormError("Enter a 10 digit phone number so your Guy can reach you.");
+        return;
+      }
     }
     const fieldError = validateRequiredFields(service.request_fields, details, photos.length > 0);
     if (fieldError) {
@@ -215,13 +253,39 @@ export function RequestForm({
   }
 
   async function handleSubmit() {
-    if (!selectedAddressId || submitting) return;
+    if (submitting) return;
+    if (!guest && !selectedAddressId) return;
     setSubmitting(true);
     setSubmitError(null);
+    setNeedsSignIn(false);
     try {
+      let addressId = selectedAddressId;
+      if (guest) {
+        addressId = guestAddressId;
+        if (!addressId) {
+          const started = await startGuestBooking(guestInfo);
+          if (!started.ok) {
+            setSubmitError(started.error);
+            setNeedsSignIn(Boolean(started.needsSignIn));
+            setSubmitting(false);
+            return;
+          }
+          addressId = started.addressId;
+          setGuestAddressId(started.addressId);
+        }
+      } else if (askPhone) {
+        const saved = await saveMyPhone(phoneInput);
+        if (!saved.ok) {
+          setSubmitError(saved.error);
+          setSubmitting(false);
+          return;
+        }
+      }
+      if (!addressId) throw new ActionError("Please choose or add a service address.");
+
       const result = await createJobRequest({
         serviceId: service.id,
-        addressId: selectedAddressId,
+        addressId,
         details,
         addonIds: selectedAddonIds,
         quantity: quantity ?? null,
@@ -235,6 +299,12 @@ export function RequestForm({
 
       if (result.redirectUrl) {
         window.location.href = result.redirectUrl;
+        return;
+      }
+      if (guest) {
+        // Full load so the app shell picks up the new signed-in session.
+        // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+        window.location.href = `/app/jobs/${result.jobId}`;
         return;
       }
       router.push(`/app/jobs/${result.jobId}`);
@@ -271,7 +341,25 @@ export function RequestForm({
               <p className="text-sm text-ink-soft">{isAsap ? "ASAP" : new Date(scheduledLocal).toLocaleString()}</p>
             </div>
           </div>
-          {selectedAddress && (
+          {guest && (
+            <div className="p-4">
+              <p className="text-xs font-medium uppercase tracking-wide text-ink-soft">Location</p>
+              <p className="mt-1 text-sm text-ink">
+                {guestInfo.line1.trim()}
+                {guestInfo.line2.trim() ? `, ${guestInfo.line2.trim()}` : ""}, {guestInfo.city.trim()}, {guestInfo.state.trim()}{" "}
+                {guestInfo.postalCode.trim()}
+              </p>
+            </div>
+          )}
+          {(guest || askPhone) && (
+            <div className="p-4">
+              <p className="text-xs font-medium uppercase tracking-wide text-ink-soft">Contact</p>
+              <p className="mt-1 text-sm text-ink">
+                Your Guy will call or text {guest ? guestInfo.phone.trim() : phoneInput.trim()} to confirm the time.
+              </p>
+            </div>
+          )}
+          {!guest && selectedAddress && (
             <div className="p-4">
               <p className="text-xs font-medium uppercase tracking-wide text-ink-soft">Location</p>
               <p className="mt-1 text-sm text-ink">
@@ -331,6 +419,14 @@ export function RequestForm({
         </Card>
 
         {submitError && <ErrorState message={submitError} />}
+        {needsSignIn && (
+          <Link
+            href={`/login?next=${encodeURIComponent(`/app/request/${service.slug}`)}`}
+            className="block text-center text-sm font-semibold text-brand-dark underline"
+          >
+            Sign in to book
+          </Link>
+        )}
 
         <div className="fixed inset-x-0 bottom-16 z-30 border-t border-line bg-paper/95 p-4 backdrop-blur md:static md:border-0 md:bg-transparent md:p-0">
           <div className="mx-auto max-w-3xl">
@@ -359,11 +455,53 @@ export function RequestForm({
       </div>
 
       {guest ? (
-        <Card className="p-4">
-          <p className="text-sm text-ink-soft">
-            Look around and check the price. When you&apos;re ready to book, you&apos;ll sign in or make a free account and add your address.
-          </p>
-        </Card>
+        <section className="space-y-3">
+          <div>
+            <h2 className="font-display text-sm font-semibold text-ink">Your details</h2>
+            <p className="text-xs text-ink-soft">
+              No account needed. Your Guy will call or text you to confirm the time.{" "}
+              <Link href={`/login?next=${encodeURIComponent(`/app/request/${service.slug}`)}`} className="font-medium underline">
+                Have an account? Sign in
+              </Link>
+            </p>
+          </div>
+          <Card className="space-y-3 p-4">
+            <div>
+              <Label htmlFor="g-name">Name</Label>
+              <Input id="g-name" autoComplete="name" value={guestInfo.fullName} onChange={(e) => updateGuest("fullName", e.target.value)} />
+            </div>
+            <div>
+              <Label htmlFor="g-phone">Phone</Label>
+              <Input id="g-phone" type="tel" inputMode="tel" autoComplete="tel" placeholder="(361) 555-1234" value={guestInfo.phone} onChange={(e) => updateGuest("phone", e.target.value)} />
+            </div>
+            <div>
+              <Label htmlFor="g-email">Email for your receipt</Label>
+              <Input id="g-email" type="email" inputMode="email" autoComplete="email" value={guestInfo.email} onChange={(e) => updateGuest("email", e.target.value)} />
+            </div>
+            <div>
+              <Label htmlFor="g-line1">Street address</Label>
+              <Input id="g-line1" autoComplete="address-line1" value={guestInfo.line1} onChange={(e) => updateGuest("line1", e.target.value)} />
+            </div>
+            <div>
+              <Label htmlFor="g-line2">Apt or unit (optional)</Label>
+              <Input id="g-line2" autoComplete="address-line2" value={guestInfo.line2} onChange={(e) => updateGuest("line2", e.target.value)} />
+            </div>
+            <div className="grid grid-cols-[1fr_4.5rem_6rem] gap-2">
+              <div>
+                <Label htmlFor="g-city">City</Label>
+                <Input id="g-city" autoComplete="address-level2" value={guestInfo.city} onChange={(e) => updateGuest("city", e.target.value)} />
+              </div>
+              <div>
+                <Label htmlFor="g-state">State</Label>
+                <Input id="g-state" autoComplete="address-level1" value={guestInfo.state} onChange={(e) => updateGuest("state", e.target.value)} />
+              </div>
+              <div>
+                <Label htmlFor="g-zip">ZIP</Label>
+                <Input id="g-zip" inputMode="numeric" autoComplete="postal-code" value={guestInfo.postalCode} onChange={(e) => updateGuest("postalCode", e.target.value)} />
+              </div>
+            </div>
+          </Card>
+        </section>
       ) : (
         <section>
           <h2 className="mb-2 font-display text-sm font-semibold text-ink">
@@ -378,6 +516,12 @@ export function RequestForm({
               setSelectedAddressId(addr.id);
             }}
           />
+          {askPhone && (
+            <div className="mt-3">
+              <Label htmlFor="my-phone">Phone so your Guy can confirm</Label>
+              <Input id="my-phone" type="tel" inputMode="tel" autoComplete="tel" placeholder="(361) 555-1234" value={phoneInput} onChange={(e) => setPhoneInput(e.target.value)} />
+            </div>
+          )}
         </section>
       )}
 
@@ -492,18 +636,9 @@ export function RequestForm({
             <p className="text-xs text-ink-soft">{pricing.isEstimate ? "Estimated total" : "Estimated total"}</p>
             <p className="font-display text-lg font-bold text-ink">{formatCents(pricing.totalCents)}</p>
           </div>
-          {guest ? (
-            <Link
-              href={`/login?next=${encodeURIComponent(`/app/request/${service.slug}`)}`}
-              className="tap-target inline-flex max-w-xs flex-1 items-center justify-center rounded-full bg-brand px-5 py-3 text-base font-semibold text-on-brand transition-colors hover:bg-brand-dark"
-            >
-              Sign in to book
-            </Link>
-          ) : (
-            <Button size="lg" onClick={goToReview} className="flex-1 max-w-xs">
-              Review request
-            </Button>
-          )}
+          <Button size="lg" onClick={goToReview} className="flex-1 max-w-xs">
+            Review request
+          </Button>
         </div>
       </div>
     </div>

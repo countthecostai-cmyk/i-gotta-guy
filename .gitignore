@@ -40,3 +40,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# iPhone app screens are built from the website at build time (npm run build:mobile).
+/mobile/www/

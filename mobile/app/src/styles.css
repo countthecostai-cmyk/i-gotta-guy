@@ -1,0 +1,86 @@
+/* The website's own design (colors, type, components), plus app-only rules. */
+@import "../../../src/app/globals.css";
+@import "@fontsource/inter/400.css";
+@import "@fontsource/inter/500.css";
+@import "@fontsource/inter/600.css";
+@import "@fontsource/inter/700.css";
+@import "@fontsource/plus-jakarta-sans/500.css";
+@import "@fontsource/plus-jakarta-sans/600.css";
+@import "@fontsource/plus-jakarta-sans/700.css";
+@import "@fontsource/plus-jakarta-sans/800.css";
+@import "@fontsource/barlow-condensed/600.css";
+@import "@fontsource/barlow-condensed/700.css";
+@import "@fontsource/barlow-condensed/800.css";
+@import "@fontsource/barlow-condensed/900.css";
+
+/* Let Tailwind see the class names used in the shared pages and components. */
+@source "../../../src";
+@source "./";
+
+:root {
+  --font-inter: "Inter";
+  --font-jakarta: "Plus Jakarta Sans";
+  --font-barlow-condensed: "Barlow Condensed";
+}
+
+/* Feel like an app, not a web page: no rubber-band bounce, no grey tap
+   flash, no long-press callouts, no text selection outside fields. */
+html,
+body {
+  overscroll-behavior: none;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+  -webkit-text-size-adjust: 100%;
+}
+body {
+  -webkit-user-select: none;
+  user-select: none;
+}
+input,
+textarea,
+select,
+[contenteditable="true"] {
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+/* Keep content clear of the notch / Dynamic Island. */
+#root {
+  padding-top: env(safe-area-inset-top);
+}
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0 0 auto 0;
+  height: env(safe-area-inset-top);
+  background: var(--color-paper);
+  z-index: 60;
+}
+#root header.sticky {
+  top: env(safe-area-inset-top);
+}
+
+/* The bottom tab bar is the app's navigation; the header links are for wide screens. */
+#root nav.fixed.bottom-0 a {
+  transition: color 120ms ease;
+}
+
+/* Screens ease in when you move between them. */
+@keyframes igg-screen-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.igg-screen-in {
+  animation: igg-screen-in 180ms ease-out both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .igg-screen-in {
+    animation: none;
+  }
+}

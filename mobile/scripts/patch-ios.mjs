@@ -15,7 +15,6 @@
  *  - App icon from public/brand/igg-app-icon-1024.png (the hat-logo design,
  *    full bleed, no alpha) and launch screen from public/brand/igg-badge-1024.png
  *    on the brand's dark background (App Store icons can't be transparent).
- *  - If IGG_APP_URL is set, the offline screen's Try again button uses it.
  *
  * Usage (from mobile/): node scripts/patch-ios.mjs
  */
@@ -89,9 +88,6 @@ async function icons() {
   const badge = fs.readFileSync(badgePng);
   const appIcon = fs.readFileSync(appIconPng);
 
-  // Offline screen logo.
-  await sharp(appIcon).resize(280, 280).flatten({ background: BG }).removeAlpha().png().toFile(path.join(mobileDir, 'www/icon.png'));
-
   async function square(px, badgeRatio, file, source) {
     const inner = Math.round(px * badgeRatio);
     const art = await sharp(source).resize(inner, inner).png().toBuffer();
@@ -125,18 +121,8 @@ async function icons() {
   }
 }
 
-function offlineUrl() {
-  const url = process.env.IGG_APP_URL;
-  if (!url) return;
-  const file = path.join(mobileDir, 'www/offline.html');
-  const html = fs.readFileSync(file, 'utf8').replace('https://igottaguy.softwarely.ai', url.replace(/\/$/, ''));
-  fs.writeFileSync(file, html);
-  console.log(`  ✔ Offline screen points at ${url}`);
-}
-
 console.log('Patching iOS project for I Gotta Guy...');
 patchPlist();
 iphoneOnly();
 await icons();
-offlineUrl();
 console.log('Done.');

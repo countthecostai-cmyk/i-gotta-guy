@@ -20,7 +20,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
  */
 
 export type GuestBookingResult =
-  | { ok: true; addressId: string }
+  | { ok: true; addressId: string; session?: { access_token: string; refresh_token: string } }
   | { ok: false; error: string; needsSignIn?: boolean };
 
 const US_PHONE = /^\+?1?\D*(\d{3})\D*(\d{3})\D*(\d{4})$/;
@@ -46,7 +46,10 @@ function formatPhone(raw: string) {
   return m ? `(${m[1]}) ${m[2]}-${m[3]}` : raw;
 }
 
-export async function startGuestBooking(input: GuestDetails): Promise<GuestBookingResult> {
+export async function startGuestBooking(
+  input: GuestDetails,
+  opts?: { returnSession?: boolean },
+): Promise<GuestBookingResult> {
   const parsed = guestSchema.safeParse(input);
   if (!parsed.success) return { ok: false, error: parsed.error.issues[0]?.message ?? "Please check your details." };
   const d = parsed.data;
@@ -131,10 +134,20 @@ export async function startGuestBooking(input: GuestDetails): Promise<GuestBooki
     console.error("[startGuestBooking] generateLink failed:", linkError?.message);
     return { ok: false, error: "We couldn't start your booking. Please try again." };
   }
-  const { error: verifyError } = await supabase.auth.verifyOtp({ type: "email", token_hash: tokenHash });
+  const { data: verified, error: verifyError } = await supabase.auth.verifyOtp({ type: "email", token_hash: tokenHash });
   if (verifyError) {
     console.error("[startGuestBooking] verifyOtp failed:", verifyError.message);
     return { ok: false, error: "We couldn't start your booking. Please try again." };
+  }
+
+  // The iPhone app keeps its own session (no cookies), so it asks for the
+  // new session back. It is the caller's own session either way.
+  if (opts?.returnSession && verified.session) {
+    return {
+      ok: true,
+      addressId: address.id,
+      session: { access_token: verified.session.access_token, refresh_token: verified.session.refresh_token },
+    };
   }
 
   return { ok: true, addressId: address.id };

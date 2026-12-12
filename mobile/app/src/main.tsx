@@ -25,6 +25,7 @@ import { initSupabase } from "./shims/supabase";
 import { refreshScreens, setNavigate } from "./runtime/nav";
 import { startNetworkWatch } from "./runtime/online";
 import { hideSplash, startNative } from "./runtime/native";
+import { resumePush } from "./runtime/push";
 import { ServerPage } from "./screens/ServerPage";
 import { AppLayout } from "./screens/AppLayout";
 import { LoginScreen } from "./screens/LoginScreen";
@@ -98,6 +99,10 @@ async function boot() {
   const supabase = initSupabase(config.supabaseUrl, config.supabaseAnonKey);
   supabase.auth.onAuthStateChange((event) => {
     if (event === "SIGNED_IN" || event === "SIGNED_OUT" || event === "USER_UPDATED") refreshScreens();
+    if (event === "SIGNED_IN") void resumePush();
+  });
+  void supabase.auth.getSession().then(({ data }) => {
+    if (data.session) void resumePush();
   });
 
   root.render(

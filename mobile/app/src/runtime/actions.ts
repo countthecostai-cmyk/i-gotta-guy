@@ -13,6 +13,8 @@ export async function callAction(module: string, name: string, args: unknown[]):
 
   // Signing out happens on the phone: there's no website cookie to clear.
   if (module === "auth" && name === "signOut") {
+    const { forgetPushToken } = await import("./push");
+    await forgetPushToken();
     await supabase.auth.signOut({ scope: "local" });
     navigate("/app", { replace: true });
     return new Promise(() => {});
@@ -57,6 +59,13 @@ export async function callAction(module: string, name: string, args: unknown[]):
 
   if (module === "account" && name === "deleteMyAccount" && result?.ok) {
     await supabase.auth.signOut({ scope: "local" });
+  }
+
+  // Right after a booking is the moment to offer job updates.
+  const booked =
+    (module === "jobs" && name === "createJobRequest") || (module === "guest" && name === "startGuestBooking" && result?.ok);
+  if (booked && (body.redirect || result)) {
+    void import("./push").then((p) => p.askForPushAfterBooking());
   }
 
   if (body.redirect) {

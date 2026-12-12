@@ -215,6 +215,10 @@ export interface Database {
         { blocker_id: string; blocked_id: string; created_at: string },
         { blocker_id: string; blocked_id: string }
       >;
+      device_tokens: Table<
+        { token: string; user_id: string; platform: string; created_at: string; last_seen_at: string },
+        { token: string; user_id: string; platform?: string; last_seen_at?: string }
+      >;
       content_reports: Table<
         {
           id: string; reporter_id: string | null; reported_user_id: string | null; job_id: string | null;

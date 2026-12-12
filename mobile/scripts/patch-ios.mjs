@@ -12,6 +12,9 @@
  *    don't sit at "Missing Compliance".
  *  - iPhone only (TARGETED_DEVICE_FAMILY = 1) and portrait only for v1, so no
  *    iPad screenshots or layouts are needed.
+ *  - Push notifications: aps-environment = production entitlement and the
+ *    two AppDelegate hooks Capacitor's push plugin needs. The app asks for
+ *    permission only after a booking, and works fully without it.
  *  - App icon from public/brand/igg-app-icon-1024.png (the hat-logo design,
  *    full bleed, no alpha) and launch screen from public/brand/igg-badge-1024.png
  *    on the brand's dark background (App Store icons can't be transparent).
@@ -121,8 +124,44 @@ async function icons() {
   }
 }
 
+function pushSetup() {
+  const entPath = path.join(iosApp, 'App.entitlements');
+  fs.writeFileSync(
+    entPath,
+    '<?xml version="1.0" encoding="UTF-8"?>\n<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">\n<plist version="1.0">\n<dict>\n\t<key>aps-environment</key>\n\t<string>production</string>\n</dict>\n</plist>\n',
+  );
+  if (fs.existsSync(pbxPath)) {
+    let pbx = fs.readFileSync(pbxPath, 'utf8');
+    if (!pbx.includes('CODE_SIGN_ENTITLEMENTS')) {
+      pbx = pbx.replace(/(\n(\s*)INFOPLIST_FILE = App\/Info\.plist;)/g, '\n$2CODE_SIGN_ENTITLEMENTS = App/App.entitlements;$1');
+      fs.writeFileSync(pbxPath, pbx);
+    }
+  }
+  const delegatePath = path.join(iosApp, 'AppDelegate.swift');
+  if (fs.existsSync(delegatePath)) {
+    let swift = fs.readFileSync(delegatePath, 'utf8');
+    if (!swift.includes('capacitorDidRegisterForRemoteNotifications')) {
+      const hooks = `
+    func application(_ application: UIApplication, didRegisterForRemoteNotificationsWithDeviceToken deviceToken: Data) {
+        NotificationCenter.default.post(name: .capacitorDidRegisterForRemoteNotifications, object: deviceToken)
+    }
+
+    func application(_ application: UIApplication, didFailToRegisterForRemoteNotificationsWithError error: Error) {
+        NotificationCenter.default.post(name: .capacitorDidFailToRegisterForRemoteNotifications, object: error)
+    }
+`;
+      swift = swift.replace(/(var window: UIWindow\?\n)/, `$1${hooks}`);
+      fs.writeFileSync(delegatePath, swift);
+    }
+  }
+  const ok = fs.existsSync(pbxPath) && fs.readFileSync(pbxPath, 'utf8').includes('CODE_SIGN_ENTITLEMENTS') &&
+    fs.existsSync(delegatePath) && fs.readFileSync(delegatePath, 'utf8').includes('capacitorDidRegisterForRemoteNotifications');
+  console.log(ok ? '  ✔ Push: entitlement and AppDelegate hooks' : '  (warn) Push setup incomplete; check AppDelegate.swift and project.pbxproj');
+}
+
 console.log('Patching iOS project for I Gotta Guy...');
 patchPlist();
 iphoneOnly();
+pushSetup();
 await icons();
 console.log('Done.');

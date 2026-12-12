@@ -8,6 +8,7 @@ import * as jobs from "@/lib/actions/jobs";
 import * as safety from "@/lib/actions/safety";
 import * as account from "@/lib/actions/account";
 import * as guest from "@/lib/actions/guest";
+import * as push from "@/lib/actions/push";
 import * as profile from "@/app/app/profile/actions";
 import { corsHeaders, preflight } from "../cors";
 
@@ -52,6 +53,7 @@ const ACTIONS: Record<string, Record<string, AnyAction>> = {
     saveMyPhone: guest.saveMyPhone,
   },
   profile: { updateMyProfile: profile.updateMyProfile },
+  push: { registerDevice: push.registerDevice, unregisterDevice: push.unregisterDevice },
 };
 
 function redirectTarget(err: unknown): string | null {

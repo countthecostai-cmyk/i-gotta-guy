@@ -59,8 +59,7 @@ export default function HowItWorksPage() {
             From &ldquo;I need something done&rdquo; to done.
           </h1>
           <p className="mt-4 text-lg text-ink-soft">
-            Here&rsquo;s exactly what happens when you request a service — and what happens on the
-            other side when you become a Guy.
+            Here&rsquo;s exactly what happens when you request a service.
           </p>
         </div>
       </section>
@@ -90,21 +89,6 @@ export default function HowItWorksPage() {
         </div>
       </section>
 
-      <section className="bg-trust-light/40">
-        <div className="mx-auto max-w-5xl px-4 py-16 sm:px-6 lg:px-8">
-          <h2 className="font-poster text-3xl font-extrabold text-ink">For Guys</h2>
-          <p className="mt-3 max-w-2xl text-ink-soft">
-            Apply, build your profile, and choose which services you offer and where. Jobs come
-            to you based on your service area and availability — accept what fits your schedule,
-            message customers, update job status as you work, and get paid.
-          </p>
-          <div className="mt-6">
-            <LinkButton href="/become-a-guy" variant="trust">
-              See how being a Guy works
-            </LinkButton>
-          </div>
-        </div>
-      </section>
     </>
   );
 }

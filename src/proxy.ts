@@ -6,7 +6,8 @@ const PROTECTED_PREFIXES = ["/app", "/guy", "/admin"];
 
 // The iPhone app loads this site with "IGottaGuyApp" added to its user agent
 // (see capacitor.config.ts). Inside the app we skip the marketing home page
-// and the sample-data tour and go straight to sign-in or the person's home.
+// and the sample-data tour and go straight to the person's home, or to the
+// customer home in browse mode for someone not signed in yet.
 const NATIVE_APP_UA = "IGottaGuyApp";
 
 function isNativeApp(request: NextRequest): boolean {
@@ -21,7 +22,16 @@ function isNativeEntryPath(path: string): boolean {
 // (it's a literal character prefix) and incorrectly gate it behind login —
 // require an exact segment match instead.
 function isProtectedPath(path: string): boolean {
+  if (isGuestBrowsePath(path)) return false;
   return PROTECTED_PREFIXES.some((p) => path === p || path.startsWith(`${p}/`));
+}
+
+// Customers can look around before making an account (App Store Review
+// 5.1.1: don't force sign-in for features that aren't account based). The
+// customer home (services and prices) and each service's request form are
+// open to guests; signing in is asked for only when they go to book.
+function isGuestBrowsePath(path: string): boolean {
+  return path === "/app" || /^\/app\/request\/[a-z0-9-]+$/.test(path);
 }
 
 export async function proxy(request: NextRequest) {
@@ -64,7 +74,7 @@ export async function proxy(request: NextRequest) {
   const path = request.nextUrl.pathname;
 
   if (isNativeApp(request) && isNativeEntryPath(path)) {
-    if (!user) return NextResponse.redirect(new URL("/login", request.url));
+    if (!user) return NextResponse.redirect(new URL("/app", request.url));
     const { data: profile } = await supabase.from("profiles").select("role").eq("id", user.id).single();
     const home = profile?.role === "admin" ? "/admin" : profile?.role === "guy" ? "/guy" : "/app";
     return NextResponse.redirect(new URL(home, request.url));

@@ -9,21 +9,13 @@ const FOOTER_LINKS: { heading: string; links: { href: string; label: string }[] 
       { href: "/services", label: "Browse services" },
       { href: "/how-it-works", label: "How it works" },
       { href: "/signup", label: "Create an account" },
-      { href: "/faq", label: "FAQ" },
-    ],
-  },
-  {
-    heading: "For Guys",
-    links: [
-      { href: "/become-a-guy", label: "Become a Guy" },
-      { href: "/signup/guy", label: "Apply now" },
       { href: "/trust-safety", label: "Trust & safety" },
+      { href: "/faq", label: "FAQ" },
     ],
   },
   {
     heading: "Company",
     links: [
-      { href: "/demo", label: "Take the app tour" },
       { href: "/support", label: "Support" },
       { href: "/privacy", label: "Privacy Policy" },
       { href: "/terms", label: "Terms of Service" },

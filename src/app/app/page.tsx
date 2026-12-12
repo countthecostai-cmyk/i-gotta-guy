@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { Sprout, TreePalm } from "lucide-react";
-import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { EmptyState } from "@/components/ui/primitives";
 import { ServiceBrowser, type CategoryGroup } from "@/components/customer/service-browser";
@@ -40,7 +39,7 @@ export default async function CustomerHomePage() {
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  if (!user) redirect("/login?next=/app");
+  const guestNoJobs = Promise.resolve({ data: [] as unknown[], error: null });
 
   const [
     { data: categories, error: categoriesErr },
@@ -50,20 +49,25 @@ export default async function CustomerHomePage() {
   ] = await Promise.all([
       supabase.from("service_categories").select("*").eq("active", true).order("sort_order"),
       supabase.from("services").select("*").eq("active", true).in("slug", OFFERED_SERVICE_SLUGS).order("sort_order"),
-      supabase
-        .from("jobs")
-        .select("*, services(name, slug)")
-        .eq("customer_id", user.id)
-        .in("status", HOME_ACTIVE_STATUSES)
-        .order("created_at", { ascending: false })
-        .limit(5),
-      supabase
-        .from("jobs")
-        .select("*, services(name, slug)")
-        .eq("customer_id", user.id)
-        .not("status", "in", `(${HOME_ACTIVE_STATUSES.join(",")})`)
-        .order("created_at", { ascending: false })
-        .limit(4),
+      // Guests (not signed in) browse services only; they have no jobs yet.
+      user
+        ? supabase
+            .from("jobs")
+            .select("*, services(name, slug)")
+            .eq("customer_id", user.id)
+            .in("status", HOME_ACTIVE_STATUSES)
+            .order("created_at", { ascending: false })
+            .limit(5)
+        : guestNoJobs,
+      user
+        ? supabase
+            .from("jobs")
+            .select("*, services(name, slug)")
+            .eq("customer_id", user.id)
+            .not("status", "in", `(${HOME_ACTIVE_STATUSES.join(",")})`)
+            .order("created_at", { ascending: false })
+            .limit(4)
+        : guestNoJobs,
     ]);
   // A failed query here must not render as "you have no services/jobs" —
   // that's indistinguishable from a real empty state and hides a DB outage
@@ -169,7 +173,7 @@ export default async function CustomerHomePage() {
         </section>
       )}
 
-      {isBrandNew && nonEmptyGroups.length > 0 && (
+      {isBrandNew && user && nonEmptyGroups.length > 0 && (
         <EmptyState
           title="No jobs yet"
           description="Pick a service above to request your first job — you'll see it tracked here from start to finish."

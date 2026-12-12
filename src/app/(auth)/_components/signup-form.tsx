@@ -94,7 +94,7 @@ export function SignupForm({ role, next }: { role: Role; next: string | null }) 
         </span>
       }
     >
-      <RolePicker active={role} />
+      {role === "guy" && <RolePicker active={role} />}
       {error && <AuthError message={error} />}
       {confirmed ? (
         <AuthSuccess message={copy.confirmMessage} />

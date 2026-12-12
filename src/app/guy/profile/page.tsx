@@ -15,7 +15,7 @@ export const metadata = { title: "Profile" };
 export default async function GuyProfilePage() {
   const { supabase, user, profile, guyProfile } = await getGuyContext();
   const status = guyStatusKind(guyProfile);
-  if (status === "none") redirect("/guy/apply");
+  if (status === "none") redirect("/guy");
 
   const canManageOperations = status === "pending" || status === "approved";
 

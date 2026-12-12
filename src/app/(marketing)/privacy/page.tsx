@@ -24,7 +24,7 @@ export default function PrivacyPage() {
         <li><strong>Job details:</strong> what you request, notes, schedule, prices, status updates and the photos you or your Guy upload.</li>
         <li><strong>Messages and reviews:</strong> messages between you and the other person on a job, and ratings and reviews you leave.</li>
         <li><strong>Payments:</strong> amounts, tips and payout records. Card details are entered on and stored by our payment processor, Stripe. We never see or store your full card number.</li>
-        <li><strong>Guy details:</strong> if you apply as a Guy, your bio, experience, services, service area, availability and the payout account you connect through Stripe.</li>
+        <li><strong>Guy details:</strong> if you work as a Guy, your bio, experience, services, service area, availability and the payout account you connect through Stripe.</li>
         <li><strong>Support and safety:</strong> support requests, reports you send, and blocks you set.</li>
         <li><strong>Basic technical data:</strong> sign-in session cookies and standard server logs (such as IP address and browser type) used to keep the service secure and working.</li>
       </ul>

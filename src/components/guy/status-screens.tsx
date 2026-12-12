@@ -82,14 +82,13 @@ export function ApplyPromptCard() {
         <HandHeart className="h-7 w-7" />
       </div>
       <div>
-        <h2 className="font-display text-xl font-semibold text-ink">Become a Guy</h2>
+        <h2 className="font-display text-xl font-semibold text-ink">This area is for I Gotta Guy service providers</h2>
         <p className="mx-auto mt-2 max-w-md text-sm text-ink-soft">
-          Turn your skills into income. Set your own schedule, pick the jobs you want, and get paid fast for the
-          work you do in your neighborhood.
+          Need something done? Head to your customer home to book a service.
         </p>
       </div>
-      <Link href="/guy/apply">
-        <Button variant="primary" size="lg">Apply now</Button>
+      <Link href="/app">
+        <Button variant="primary" size="lg">Go to my home</Button>
       </Link>
     </Card>
   );

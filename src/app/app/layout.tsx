@@ -1,4 +1,3 @@
-import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { AppShell } from "@/components/customer/app-shell";
 
@@ -8,8 +7,15 @@ export default async function CustomerAppLayout({ children }: { children: React.
     data: { user },
   } = await supabase.auth.getUser();
 
-  // Middleware already protects /app, but never trust that alone.
-  if (!user) redirect("/login?next=/app");
+  // Guests may browse the customer home and service pages (see proxy.ts);
+  // every other /app page checks for a user itself and sends guests to sign in.
+  if (!user) {
+    return (
+      <AppShell fullName="" unreadCount={0} guest>
+        {children}
+      </AppShell>
+    );
+  }
 
   const [{ data: profile }, { count: unreadCount }] = await Promise.all([
     supabase.from("profiles").select("full_name").eq("id", user.id).maybeSingle(),

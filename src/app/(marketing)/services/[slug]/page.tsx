@@ -232,9 +232,6 @@ function FeaturedServiceFallback({
         <LinkButton href={requestHref} size="lg">
           {service.cta}
         </LinkButton>
-        <LinkButton href="/demo" variant="outline" size="lg">
-          Take the app tour
-        </LinkButton>
       </div>
     </div>
   );

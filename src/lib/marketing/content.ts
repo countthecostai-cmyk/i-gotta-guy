@@ -14,7 +14,7 @@ export const FAQS: { question: string; answer: string }[] = [
   {
     question: "Who are the Guys?",
     answer:
-      "Guys are local, independent service providers who apply to join the platform. Every Guy completes an application and profile before they can accept jobs, and their rating and completed-job history are visible on their profile.",
+      "Guys are local, independent service providers we work with. Every Guy completes a profile before they can accept jobs, and their rating and completed-job history are visible on their profile.",
   },
   {
     question: "Is it safe to let a Guy into my home or onto my property?",
@@ -35,11 +35,6 @@ export const FAQS: { question: string; answer: string }[] = [
     question: "Can I schedule a job for later, or do I need it done now?",
     answer:
       "Both. You can request a service as soon as possible, or pick a date and time that works for you.",
-  },
-  {
-    question: "How do I become a Guy?",
-    answer:
-      "Sign up, tell us which services you offer and where, and submit your application. Once approved, you can set your availability, pricing, and start accepting jobs. Visit the Become a Guy page to get started.",
   },
 ];
 
@@ -89,12 +84,6 @@ export const TESTIMONIALS: { quote: string; name: string; detail: string }[] = [
       "I like that I know the price before anyone shows up. No surprises, no upselling at the door.",
     name: "Sample review",
     detail: "Customer · Tree Trimming",
-  },
-  {
-    quote:
-      "As a Guy, I pick my own area and hours. Jobs come in, I take what fits, and getting paid is simple.",
-    name: "Sample review",
-    detail: "Guy · Lawn & Trees",
   },
 ];
 

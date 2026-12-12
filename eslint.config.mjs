@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // iPhone app shell has its own package.json and is built on macOS in CI.
+    "mobile/**",
   ]),
 ]);
 

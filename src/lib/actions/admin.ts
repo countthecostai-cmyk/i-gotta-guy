@@ -194,3 +194,32 @@ export async function updateSupportTicket(id: string, status: "open" | "in_progr
   revalidatePath("/admin/support");
   return { success: true };
 }
+
+/** Close a user report from /admin/reports (App Store guideline 1.2). */
+export async function resolveReport(id: string, status: "actioned" | "dismissed", note: string) {
+  await requireAdmin();
+  const admin = createAdminClient();
+  const { error } = await admin
+    .from("content_reports")
+    .update({ status, admin_note: note?.trim() || null, resolved_at: new Date().toISOString() })
+    .eq("id", id);
+  if (error) throw new ActionError(error.message);
+  revalidatePath("/admin/reports");
+  return { success: true };
+}
+
+/**
+ * Remove an abusive customer's access: ban the login for ~100 years. Guys
+ * are suspended through suspendGuy() instead.
+ */
+export async function banCustomer(userId: string, reason: string) {
+  const { user } = await requireAdmin();
+  if (userId === user.id) throw new ActionError("You can't ban yourself.");
+  const admin = createAdminClient();
+  const { error } = await admin.auth.admin.updateUserById(userId, { ban_duration: "876000h" });
+  if (error) throw new ActionError(error.message);
+  await notify(userId, "support_update", "Account suspended", reason || "Your account was suspended for breaking our terms.");
+  revalidatePath("/admin/reports");
+  revalidatePath("/admin/customers");
+  return { success: true };
+}

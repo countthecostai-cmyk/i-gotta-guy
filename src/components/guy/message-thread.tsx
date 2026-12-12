@@ -21,10 +21,13 @@ export function MessageThread({
   jobId,
   messages,
   currentUserId,
+  disabledReason,
 }: {
   jobId: string;
   messages: ThreadMessage[];
   currentUserId: string;
+  /** When set, sending is turned off (for example after a block) and this note shows instead. */
+  disabledReason?: string;
 }) {
   const router = useRouter();
   const [body, setBody] = useState("");
@@ -73,6 +76,9 @@ export function MessageThread({
         </div>
       )}
       <ErrorBanner message={error} />
+      {disabledReason ? (
+        <p className="text-sm text-ink-soft">{disabledReason}</p>
+      ) : (
       <form onSubmit={handleSubmit} className="flex gap-2">
         <input
           value={body}
@@ -85,6 +91,7 @@ export function MessageThread({
           <Send className="h-4 w-4" />
         </Button>
       </form>
+      )}
     </div>
   );
 }

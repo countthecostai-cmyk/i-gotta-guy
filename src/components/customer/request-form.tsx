@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, Calendar, Zap, Loader2 } from "lucide-react";
 import { Card, Label, Textarea, Input, ErrorState } from "@/components/ui/primitives";
@@ -58,12 +59,15 @@ export function RequestForm({
   addresses: initialAddresses,
   feeRule,
   prefill,
+  guest = false,
 }: {
   service: RequestableService;
   addons: RequestableAddon[];
   addresses: Address[];
   feeRule: PlatformFeeRule;
   prefill: RebookPrefill | null;
+  /** Not signed in: they can fill the form and see the price, then sign in to book. */
+  guest?: boolean;
 }) {
   const router = useRouter();
   const [step, setStep] = useState<"form" | "review">("form");
@@ -354,20 +358,28 @@ export function RequestForm({
         <p className="mt-1 text-sm text-ink-soft">{service.short_description}</p>
       </div>
 
-      <section>
-        <h2 className="mb-2 font-display text-sm font-semibold text-ink">
-          {addresses.length > 0 ? "Confirm your service address" : "Where do you need this done?"}
-        </h2>
-        <AddressPicker
-          addresses={addresses}
-          selectedId={selectedAddressId}
-          onSelect={setSelectedAddressId}
-          onAdded={(addr) => {
-            setAddresses((prev) => [addr, ...prev]);
-            setSelectedAddressId(addr.id);
-          }}
-        />
-      </section>
+      {guest ? (
+        <Card className="p-4">
+          <p className="text-sm text-ink-soft">
+            Look around and check the price. When you&apos;re ready to book, you&apos;ll sign in or make a free account and add your address.
+          </p>
+        </Card>
+      ) : (
+        <section>
+          <h2 className="mb-2 font-display text-sm font-semibold text-ink">
+            {addresses.length > 0 ? "Confirm your service address" : "Where do you need this done?"}
+          </h2>
+          <AddressPicker
+            addresses={addresses}
+            selectedId={selectedAddressId}
+            onSelect={setSelectedAddressId}
+            onAdded={(addr) => {
+              setAddresses((prev) => [addr, ...prev]);
+              setSelectedAddressId(addr.id);
+            }}
+          />
+        </section>
+      )}
 
       {service.request_fields.length > 0 && (
         <section className="space-y-4">
@@ -480,9 +492,18 @@ export function RequestForm({
             <p className="text-xs text-ink-soft">{pricing.isEstimate ? "Estimated total" : "Estimated total"}</p>
             <p className="font-display text-lg font-bold text-ink">{formatCents(pricing.totalCents)}</p>
           </div>
-          <Button size="lg" onClick={goToReview} className="flex-1 max-w-xs">
-            Review request
-          </Button>
+          {guest ? (
+            <Link
+              href={`/login?next=${encodeURIComponent(`/app/request/${service.slug}`)}`}
+              className="tap-target inline-flex max-w-xs flex-1 items-center justify-center rounded-full bg-brand px-5 py-3 text-base font-semibold text-on-brand transition-colors hover:bg-brand-dark"
+            >
+              Sign in to book
+            </Link>
+          ) : (
+            <Button size="lg" onClick={goToReview} className="flex-1 max-w-xs">
+              Review request
+            </Button>
+          )}
         </div>
       </div>
     </div>

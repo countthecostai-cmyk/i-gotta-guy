@@ -1,0 +1,139 @@
+#!/usr/bin/env node
+/**
+ * Run after `npx cap add ios` (and safe to re-run). Makes the generated iOS
+ * project match what App Review approved for Connect Clinician and PaddlePerk:
+ *
+ *  - Usage strings for what the app really does. Customers and Guys attach
+ *    photos of the yard and finished work through a normal photo picker,
+ *    which on iPhone also offers "Take Photo", so camera and photo library
+ *    strings are required (iOS closes the app without them). The app does not
+ *    use location, microphone, contacts or tracking, so none are declared.
+ *  - ITSAppUsesNonExemptEncryption = false (standard HTTPS only), so builds
+ *    don't sit at "Missing Compliance".
+ *  - iPhone only (TARGETED_DEVICE_FAMILY = 1) and portrait only for v1, so no
+ *    iPad screenshots or layouts are needed.
+ *  - Real app icon and launch screen from public/brand/igg-badge-1024.png on
+ *    the brand's dark background (App Store icons can't be transparent).
+ *  - If IGG_APP_URL is set, the offline screen's Try again button uses it.
+ *
+ * Usage (from mobile/): node scripts/patch-ios.mjs
+ */
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const mobileDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const repoRoot = path.resolve(mobileDir, '..');
+const iosApp = path.join(mobileDir, 'ios/App/App');
+const plistPath = path.join(iosApp, 'Info.plist');
+const pbxPath = path.join(mobileDir, 'ios/App/App.xcodeproj/project.pbxproj');
+const catalog = path.join(iosApp, 'Assets.xcassets');
+const badgePng = path.join(repoRoot, 'public/brand/igg-badge-1024.png');
+const BG = '#070c08';
+
+const USAGE = {
+  NSCameraUsageDescription:
+    'I Gotta Guy uses your camera only when you choose to take a photo of your yard for a job request, or of the finished work.',
+  NSPhotoLibraryUsageDescription:
+    'I Gotta Guy uses your photo library only when you choose a photo of your yard for a job request, or of the finished work.',
+};
+
+function escapeXml(s) {
+  return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
+function insertKey(plist, key, valueXml) {
+  if (plist.includes(`<key>${key}</key>`)) return plist;
+  return plist.replace(/<\/dict>\s*<\/plist>\s*$/, `\t<key>${key}</key>\n\t${valueXml}\n</dict>\n</plist>\n`);
+}
+
+function patchPlist() {
+  if (!fs.existsSync(plistPath)) {
+    console.log('  (skip) Info.plist not found. Run "npx cap add ios" first.');
+    return;
+  }
+  let plist = fs.readFileSync(plistPath, 'utf8');
+  for (const [key, text] of Object.entries(USAGE)) plist = insertKey(plist, key, `<string>${escapeXml(text)}</string>`);
+  plist = insertKey(plist, 'ITSAppUsesNonExemptEncryption', '<false/>');
+  // Portrait only on iPhone.
+  plist = plist.replace(
+    /<key>UISupportedInterfaceOrientations<\/key>\s*<array>[\s\S]*?<\/array>/,
+    '<key>UISupportedInterfaceOrientations</key>\n\t<array>\n\t\t<string>UIInterfaceOrientationPortrait</string>\n\t</array>',
+  );
+  plist = plist.replace(/<key>CFBundleDisplayName<\/key>\s*<string>[^<]*<\/string>/, '<key>CFBundleDisplayName</key>\n\t<string>I Gotta Guy</string>');
+  fs.writeFileSync(plistPath, plist);
+  console.log('  ✔ Info.plist: usage strings, encryption flag, portrait, display name');
+}
+
+function iphoneOnly() {
+  if (!fs.existsSync(pbxPath)) {
+    console.log('  (skip) project.pbxproj not found.');
+    return;
+  }
+  const before = fs.readFileSync(pbxPath, 'utf8');
+  const after = before.replace(/TARGETED_DEVICE_FAMILY = "?1,2"?;/g, 'TARGETED_DEVICE_FAMILY = 1;');
+  fs.writeFileSync(pbxPath, after);
+  console.log('  ✔ iPhone only');
+}
+
+async function icons() {
+  let sharp;
+  try {
+    sharp = (await import('sharp')).default;
+  } catch {
+    console.log('  (warn) sharp not installed, default icon left in place.');
+    return;
+  }
+  const badge = fs.readFileSync(badgePng);
+
+  // Offline screen logo.
+  await sharp(badge).resize(280, 280).png().toFile(path.join(mobileDir, 'www/icon.png'));
+
+  async function square(px, badgeRatio, file) {
+    const inner = Math.round(px * badgeRatio);
+    const art = await sharp(badge).resize(inner, inner).png().toBuffer();
+    const composed = await sharp({ create: { width: px, height: px, channels: 3, background: BG } })
+      .composite([{ input: art, gravity: 'center' }])
+      .png()
+      .toBuffer();
+    // Second pass: App Store Connect rejects icons with an alpha channel.
+    await sharp(composed).flatten({ background: BG }).removeAlpha().png().toFile(file);
+  }
+
+  for (const [set, ratio] of [['AppIcon.appiconset', 0.9], ['Splash.imageset', 0.22]]) {
+    const dir = path.join(catalog, set);
+    const contentsPath = path.join(dir, 'Contents.json');
+    if (!fs.existsSync(contentsPath)) {
+      console.log(`  (skip) ${set} not found.`);
+      continue;
+    }
+    const contents = JSON.parse(fs.readFileSync(contentsPath, 'utf8'));
+    let n = 0;
+    for (const img of contents.images || []) {
+      if (!img.filename) continue;
+      let px = 2732;
+      if (set === 'AppIcon.appiconset') {
+        px = Math.round(parseFloat(String(img.size || '1024x1024').split('x')[0]) * parseFloat(String(img.scale || '1x')));
+      }
+      await square(px, ratio, path.join(dir, img.filename));
+      n++;
+    }
+    console.log(`  ✔ ${set}: ${n} image(s)`);
+  }
+}
+
+function offlineUrl() {
+  const url = process.env.IGG_APP_URL;
+  if (!url) return;
+  const file = path.join(mobileDir, 'www/offline.html');
+  const html = fs.readFileSync(file, 'utf8').replace('https://igottaguy.softwarely.ai', url.replace(/\/$/, ''));
+  fs.writeFileSync(file, html);
+  console.log(`  ✔ Offline screen points at ${url}`);
+}
+
+console.log('Patching iOS project for I Gotta Guy...');
+patchPlist();
+iphoneOnly();
+await icons();
+offlineUrl();
+console.log('Done.');

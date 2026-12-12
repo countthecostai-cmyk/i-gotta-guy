@@ -11,7 +11,6 @@ import {
   Smartphone,
   Star,
   TreePalm,
-  Wrench,
 } from "lucide-react";
 import { LinkButton } from "@/components/marketing/link-button";
 import { FaqItem } from "@/components/marketing/faq-item";
@@ -274,9 +273,6 @@ export default async function HomePage() {
                 <Smartphone className="h-5 w-5" aria-hidden="true" />
                 Open the app
               </LinkButton>
-              <LinkButton href="/demo" size="lg" variant="outline">
-                Take a tour
-              </LinkButton>
               <p className="text-xs text-ink-soft">
                 Works in any phone browser. Tap Share, then &ldquo;Add to Home Screen&rdquo; to keep it like an app.
               </p>
@@ -323,9 +319,9 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* ---------------- Service area + Become a Guy ---------------- */}
+      {/* ---------------- Service area ---------------- */}
       <section className="border-b border-line">
-        <div className="mx-auto grid max-w-7xl gap-5 px-4 py-20 sm:px-6 lg:grid-cols-2 lg:px-8">
+        <div className="mx-auto grid max-w-7xl gap-5 px-4 py-20 sm:px-6 lg:px-8">
           <div className="relative overflow-hidden rounded-3xl border border-line bg-paper-raised p-8 sm:p-10">
             <div className="mow-stripes absolute inset-0" aria-hidden="true" />
             <div className="relative">
@@ -337,20 +333,6 @@ export default async function HomePage() {
               </p>
               <LinkButton href={requestHref} variant="outline" className="mt-7">
                 Check my address
-              </LinkButton>
-            </div>
-          </div>
-          <div className="relative overflow-hidden rounded-3xl border border-trust/40 bg-gradient-to-br from-[#123d20] to-[#0a1c10] p-8 sm:p-10">
-            <TreePalm className="absolute -bottom-6 -right-6 h-48 w-48 text-trust/25" aria-hidden="true" />
-            <div className="relative">
-              <Wrench className="h-8 w-8 text-trust-dark" aria-hidden="true" />
-              <h3 className="mt-5 font-poster text-4xl font-black text-ink">Got a mower? Be a Guy.</h3>
-              <p className="mt-3 max-w-md text-ink-soft">
-                Pick your services, your area, and your hours. Take the jobs that fit, get paid
-                through the app, and build your rating.
-              </p>
-              <LinkButton href="/become-a-guy" variant="trust" className="mt-7">
-                Become a Guy
               </LinkButton>
             </div>
           </div>
@@ -400,9 +382,6 @@ export default async function HomePage() {
             <LinkButton href={requestHref} size="lg" className="h-14 px-8 text-base">
               Book a mow
               <ArrowRight className="h-5 w-5" aria-hidden="true" />
-            </LinkButton>
-            <LinkButton href="/signup/guy" variant="outline" size="lg" className="h-14 px-8 text-base">
-              Become a Guy
             </LinkButton>
           </div>
         </div>

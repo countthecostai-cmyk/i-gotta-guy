@@ -1,4 +1,4 @@
-import { notFound, redirect } from "next/navigation";
+import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { RequestForm, type RebookPrefill } from "@/components/customer/request-form";
 import type { PlatformFeeRule } from "@/lib/domain/pricing";
@@ -25,7 +25,8 @@ export default async function RequestServicePage({
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  if (!user) redirect(`/login?next=/app/request/${serviceSlug}`);
+  // Guests can open the form and see the price; signing in is asked for
+  // only when they go to book (see RequestForm's guest mode).
 
   const { data: serviceRaw, error: serviceErr } = await supabase
     .from("services")
@@ -48,7 +49,9 @@ export default async function RequestServicePage({
       .eq("service_id", service.id)
       .eq("active", true)
       .order("sort_order"),
-    supabase.from("addresses").select("*").eq("user_id", user.id).order("is_default", { ascending: false }).order("created_at", { ascending: false }),
+    user
+      ? supabase.from("addresses").select("*").eq("user_id", user.id).order("is_default", { ascending: false }).order("created_at", { ascending: false })
+      : Promise.resolve({ data: [] as Database["public"]["Tables"]["addresses"]["Row"][], error: null }),
     supabase
       .from("platform_fee_rules")
       .select("fee_type, fee_value, min_fee_cents, service_id")
@@ -65,7 +68,7 @@ export default async function RequestServicePage({
     : { fee_type: "percent", fee_value: 15, min_fee_cents: 300 };
 
   let prefill: RebookPrefill | null = null;
-  if (rebookFrom) {
+  if (rebookFrom && user) {
     const { data: pastJob } = await supabase
       .from("jobs")
       .select("address_id, details, addon_ids, description, service_id")
@@ -100,6 +103,7 @@ export default async function RequestServicePage({
       addresses={addresses ?? []}
       feeRule={feeRule}
       prefill={prefill}
+      guest={!user}
     />
   );
 }

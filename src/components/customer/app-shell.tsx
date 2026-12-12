@@ -17,10 +17,13 @@ const NAV_ITEMS = [
 export function AppShell({
   fullName,
   unreadCount,
+  guest = false,
   children,
 }: {
   fullName: string;
   unreadCount: number;
+  /** Browsing without an account: show Sign in instead of the bell. */
+  guest?: boolean;
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
@@ -51,13 +54,24 @@ export function AppShell({
                 );
               })}
             </nav>
-            <NotificationBell initialUnreadCount={unreadCount} />
+            {guest ? (
+              <Link
+                href="/login?next=/app"
+                className="rounded-full bg-brand px-4 py-2 text-sm font-semibold text-on-brand transition-colors hover:bg-brand-dark"
+              >
+                Sign in
+              </Link>
+            ) : (
+              <NotificationBell initialUnreadCount={unreadCount} />
+            )}
           </div>
         </div>
       </header>
 
       <main className="mx-auto w-full max-w-3xl flex-1 px-4 pb-24 pt-5 md:pb-10">
-        <p className="mb-4 hidden text-sm text-ink-soft md:block">Hey {firstName}, good to see you.</p>
+        <p className="mb-4 hidden text-sm text-ink-soft md:block">
+          {guest ? "Welcome. Look around, and sign in when you're ready to book." : `Hey ${firstName}, good to see you.`}
+        </p>
         {children}
       </main>
 

@@ -211,6 +211,20 @@ export interface Database {
         { id: string; user_id: string; job_id: string | null; subject: string; body: string; status: string; created_at: string; updated_at: string },
         { user_id: string; job_id?: string | null; subject: string; body: string; status?: string }
       >;
+      user_blocks: Table<
+        { blocker_id: string; blocked_id: string; created_at: string },
+        { blocker_id: string; blocked_id: string }
+      >;
+      content_reports: Table<
+        {
+          id: string; reporter_id: string | null; reported_user_id: string | null; job_id: string | null;
+          reason: string; details: string; status: string; admin_note: string | null; created_at: string; resolved_at: string | null;
+        },
+        {
+          reporter_id: string; reported_user_id?: string | null; job_id?: string | null; reason: string; details?: string;
+          status?: string; admin_note?: string | null; resolved_at?: string | null;
+        }
+      >;
     };
     Views: {
       public_guy_profiles: {

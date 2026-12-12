@@ -14,6 +14,7 @@ import {
   ShieldAlert,
   Star,
   LifeBuoy,
+  Flag,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -33,6 +34,7 @@ export const ADMIN_NAV: Array<{
   { href: "/admin/transactions", label: "Transactions", icon: Receipt },
   { href: "/admin/disputes", label: "Disputes", icon: ShieldAlert },
   { href: "/admin/reviews", label: "Reviews", icon: Star },
+  { href: "/admin/reports", label: "Reports", icon: Flag },
   { href: "/admin/support", label: "Support", icon: LifeBuoy },
 ];
 

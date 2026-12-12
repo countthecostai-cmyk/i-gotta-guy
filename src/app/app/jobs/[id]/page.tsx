@@ -8,6 +8,7 @@ import { StatusTimeline } from "@/components/customer/status-timeline";
 import { PriceBreakdown } from "@/components/customer/price-breakdown";
 import { GuyCard } from "@/components/customer/guy-card";
 import { MessageThread } from "@/components/customer/message-thread";
+import { SafetyActions } from "@/components/safety/safety-actions";
 import { OffersList, type OfferData } from "@/components/customer/offers-list";
 import { CancelJobButton } from "@/components/customer/cancel-job-button";
 import { ReviewForm } from "@/components/customer/review-form";
@@ -66,6 +67,13 @@ export default async function JobDetailPage({ params }: { params: Promise<{ id: 
     supabase.from("job_photos").select("id, url, stage").eq("job_id", id).order("created_at", { ascending: true }),
   ]);
   if (historyErr || messagesErr || photosErr) throw new Error("Could not load all the details for this job. Please try again.");
+
+  // Report and block (App Store guideline 1.2): hide a blocked Guy's messages.
+  const { data: myBlock } = job.guy_id
+    ? await supabase.from("user_blocks").select("blocked_id").eq("blocker_id", user.id).eq("blocked_id", job.guy_id).maybeSingle()
+    : { data: null };
+  const blockedByMe = Boolean(myBlock);
+  const visibleMessages = blockedByMe ? (messages ?? []).filter((m) => m.sender_id === user.id) : (messages ?? []);
 
   type QuoteThreadRow = { id: string; guy_id: string; amount_cents: number; note: string | null; status: string; proposed_by: string; created_at: string };
 
@@ -213,7 +221,18 @@ export default async function JobDetailPage({ params }: { params: Promise<{ id: 
 
       <section>
         <h2 className="mb-3 font-display text-sm font-semibold text-ink">Messages</h2>
-        <MessageThread jobId={job.id} currentUserId={user.id} messages={messages ?? []} guyAssigned={Boolean(job.guy_id)} />
+        <MessageThread
+          jobId={job.id}
+          currentUserId={user.id}
+          messages={visibleMessages}
+          guyAssigned={Boolean(job.guy_id)}
+          disabledReason={blockedByMe ? "You blocked your Guy, so messaging is off. Unblock below to message again." : undefined}
+        />
+        {job.guy_id && (
+          <div className="mt-3">
+            <SafetyActions otherUserId={job.guy_id} otherLabel="your Guy" jobId={job.id} blockedByMe={blockedByMe} />
+          </div>
+        )}
       </section>
 
       {isDone && !myReview && <ReviewForm jobId={job.id} />}

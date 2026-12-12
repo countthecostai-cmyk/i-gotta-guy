@@ -12,8 +12,9 @@
  *    don't sit at "Missing Compliance".
  *  - iPhone only (TARGETED_DEVICE_FAMILY = 1) and portrait only for v1, so no
  *    iPad screenshots or layouts are needed.
- *  - Real app icon and launch screen from public/brand/igg-badge-1024.png on
- *    the brand's dark background (App Store icons can't be transparent).
+ *  - App icon from public/brand/igg-app-icon-1024.png (the hat-logo design,
+ *    full bleed, no alpha) and launch screen from public/brand/igg-badge-1024.png
+ *    on the brand's dark background (App Store icons can't be transparent).
  *  - If IGG_APP_URL is set, the offline screen's Try again button uses it.
  *
  * Usage (from mobile/): node scripts/patch-ios.mjs
@@ -29,6 +30,7 @@ const plistPath = path.join(iosApp, 'Info.plist');
 const pbxPath = path.join(mobileDir, 'ios/App/App.xcodeproj/project.pbxproj');
 const catalog = path.join(iosApp, 'Assets.xcassets');
 const badgePng = path.join(repoRoot, 'public/brand/igg-badge-1024.png');
+const appIconPng = path.join(repoRoot, 'public/brand/igg-app-icon-1024.png');
 const BG = '#070c08';
 
 const USAGE = {
@@ -85,13 +87,14 @@ async function icons() {
     return;
   }
   const badge = fs.readFileSync(badgePng);
+  const appIcon = fs.readFileSync(appIconPng);
 
   // Offline screen logo.
-  await sharp(badge).resize(280, 280).png().toFile(path.join(mobileDir, 'www/icon.png'));
+  await sharp(appIcon).resize(280, 280).flatten({ background: BG }).removeAlpha().png().toFile(path.join(mobileDir, 'www/icon.png'));
 
-  async function square(px, badgeRatio, file) {
+  async function square(px, badgeRatio, file, source) {
     const inner = Math.round(px * badgeRatio);
-    const art = await sharp(badge).resize(inner, inner).png().toBuffer();
+    const art = await sharp(source).resize(inner, inner).png().toBuffer();
     const composed = await sharp({ create: { width: px, height: px, channels: 3, background: BG } })
       .composite([{ input: art, gravity: 'center' }])
       .png()
@@ -100,7 +103,7 @@ async function icons() {
     await sharp(composed).flatten({ background: BG }).removeAlpha().png().toFile(file);
   }
 
-  for (const [set, ratio] of [['AppIcon.appiconset', 0.9], ['Splash.imageset', 0.22]]) {
+  for (const [set, ratio, source] of [['AppIcon.appiconset', 1, appIcon], ['Splash.imageset', 0.22, badge]]) {
     const dir = path.join(catalog, set);
     const contentsPath = path.join(dir, 'Contents.json');
     if (!fs.existsSync(contentsPath)) {
@@ -115,7 +118,7 @@ async function icons() {
       if (set === 'AppIcon.appiconset') {
         px = Math.round(parseFloat(String(img.size || '1024x1024').split('x')[0]) * parseFloat(String(img.scale || '1x')));
       }
-      await square(px, ratio, path.join(dir, img.filename));
+      await square(px, ratio, path.join(dir, img.filename), source);
       n++;
     }
     console.log(`  ✔ ${set}: ${n} image(s)`);

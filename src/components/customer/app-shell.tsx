@@ -70,7 +70,7 @@ export function AppShell({
 
       <main className="mx-auto w-full max-w-3xl flex-1 px-4 pb-24 pt-5 md:pb-10">
         <p className="mb-4 hidden text-sm text-ink-soft md:block">
-          {guest ? "Welcome. Look around, and sign in when you're ready to book." : `Hey ${firstName}, good to see you.`}
+          {guest ? "Welcome. Pick a service to book. No account needed." : `Hey ${firstName}, good to see you.`}
         </p>
         {children}
       </main>

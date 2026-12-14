@@ -43,6 +43,8 @@ await shot("02-lawn-mowing-request");
 const size = page.getByLabel(/lawn size/i).first();
 if (await size.count()) {
   await size.fill("2000");
+  const front = page.getByRole("button", { name: /front yard/i }).first();
+  if (await front.count()) await front.click().catch(() => {});
   await settle();
 }
 const total = page.getByText(/Estimated total/i).first();

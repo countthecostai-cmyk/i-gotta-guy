@@ -9,7 +9,7 @@ import { NotificationBell } from "./notification-bell";
 
 const NAV_ITEMS = [
   { href: "/app", label: "Home", icon: Home, match: (p: string) => p === "/app" },
-  { href: "/app/jobs", label: "Jobs", icon: ClipboardList, match: (p: string) => p.startsWith("/app/jobs") },
+  { href: "/app/jobs", label: "Bookings", icon: ClipboardList, match: (p: string) => p.startsWith("/app/jobs") },
   { href: "/app/addresses", label: "Addresses", icon: MapPin, match: (p: string) => p.startsWith("/app/addresses") },
   { href: "/app/profile", label: "Profile", icon: User, match: (p: string) => p.startsWith("/app/profile") },
 ];

@@ -29,9 +29,16 @@ function isProtectedPath(path: string): boolean {
 // Customers can look around before making an account (App Store Review
 // 5.1.1: don't force sign-in for features that aren't account based). The
 // customer home (services and prices) and each service's request form are
-// open to guests; signing in is asked for only when they go to book.
+// open to guests, and so are the Bookings, Addresses and Profile tabs,
+// which show a guest view instead of a sign-in wall.
 function isGuestBrowsePath(path: string): boolean {
-  return path === "/app" || /^\/app\/request\/[a-z0-9-]+$/.test(path);
+  return (
+    path === "/app" ||
+    path === "/app/jobs" ||
+    path === "/app/addresses" ||
+    path === "/app/profile" ||
+    /^\/app\/request\/[a-z0-9-]+$/.test(path)
+  );
 }
 
 export async function proxy(request: NextRequest) {

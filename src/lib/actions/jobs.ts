@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getPaymentProcessor, isSavedCardRef } from "@/lib/payments";
+import { DIRECT_PAYOUT_REF } from "@/lib/payments/stripe-processor";
 import {
   calculatePricing, calculateProviderPayout, calculateReferralSplit, type AddonForPricing, type PlatformFeeRule,
 } from "@/lib/domain/pricing";
@@ -884,7 +885,11 @@ export async function settleCompletedJob(admin: ReturnType<typeof createAdminCli
       .from("guy_profiles")
       .update({ completed_jobs_count: (guy?.completed_jobs_count ?? 0) + 1 })
       .eq("id", job.guy_id!);
-    await notify(job.guy_id!, "payout_sent", "You got paid!", `Your payout for this job has been sent.`, { jobId: job.id });
+    if (payout.processorTransferId === DIRECT_PAYOUT_REF) {
+      await notify(job.guy_id!, "payout_sent", "Job paid", "The customer's payment for this job is in your Stripe account.", { jobId: job.id });
+    } else {
+      await notify(job.guy_id!, "payout_sent", "You got paid!", `Your payout for this job has been sent.`, { jobId: job.id });
+    }
   }
 }
 

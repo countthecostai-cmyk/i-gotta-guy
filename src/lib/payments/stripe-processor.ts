@@ -37,6 +37,18 @@ import { SITE_URL } from "@/lib/config";
  *      src/lib/actions/guys.ts) — no manual account creation needed once
  *      steps 1-2 are done.
  */
+/** Marks a payout that needed no transfer (business-owned Stripe account). */
+export const DIRECT_PAYOUT_REF = "direct:business-stripe-account";
+
+/**
+ * "direct" (default): STRIPE_SECRET_KEY is the business's own Stripe account,
+ * so payments land there and no transfers are made. "connect": the key is a
+ * platform account that pays each Guy out through Stripe Connect transfers.
+ */
+export function stripePayoutMode(): "direct" | "connect" {
+  return process.env.STRIPE_PAYOUT_MODE === "connect" ? "connect" : "direct";
+}
+
 export class StripeConnectProcessor implements PaymentProcessor {
   readonly name = "stripe";
   readonly isLive = true;
@@ -176,6 +188,12 @@ export class StripeConnectProcessor implements PaymentProcessor {
   }
 
   async payoutProvider(input: PayoutProviderInput): Promise<PayoutResult> {
+    // Business-owned mode (the default for I Gotta Guy CC): the Stripe key
+    // belongs to the business itself, so every customer payment already
+    // lands in the business's own Stripe balance and bank. Nothing to move.
+    if (stripePayoutMode() === "direct") {
+      return { success: true, processorTransferId: DIRECT_PAYOUT_REF, status: "paid" };
+    }
     if (!input.connectAccountRef) {
       return { success: false, processorTransferId: null, status: "failed", failureReason: "Guy has no connected Stripe account" };
     }

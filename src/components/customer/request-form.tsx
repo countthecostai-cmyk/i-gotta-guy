@@ -328,7 +328,7 @@ export function RequestForm({
 
         <div>
           <h1 className="font-poster text-4xl font-black leading-[0.95] text-ink sm:text-5xl">Your Request</h1>
-          <p className="mt-1 text-sm text-ink-soft">Review the details before you {pricing.isEstimate ? "send it" : "pay"}.</p>
+          <p className="mt-1 text-sm text-ink-soft">Review the details before you {pricing.isEstimate ? "send it" : "book"}.</p>
         </div>
 
         <Card className="divide-y divide-line p-0">
@@ -438,9 +438,14 @@ export function RequestForm({
               ) : pricing.isEstimate ? (
                 "Request Service"
               ) : (
-                `Request & Pay ${formatCents(pricing.totalCents)}`
+                `Book now · ${formatCents(pricing.totalCents)} after the job`
               )}
             </Button>
+            {!pricing.isEstimate && (
+              <p className="mt-2 text-center text-xs text-ink-soft">
+                Your card is saved now and charged only after the job is done.
+              </p>
+            )}
           </div>
         </div>
       </div>

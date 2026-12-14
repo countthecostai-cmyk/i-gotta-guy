@@ -1,7 +1,9 @@
 import type {
   ChargeCustomerInput, ChargeResult, PayoutProviderInput, PayoutResult,
   RefundInput, RefundResult, PaymentProcessor,
+  SaveCardInput, SaveCardResult, ChargeSavedCardInput,
 } from "./types";
+import { SAVED_CARD_PREFIX } from "./types";
 
 /**
  * DEMO payment processor — used automatically whenever STRIPE_SECRET_KEY is
@@ -27,6 +29,19 @@ export class DemoPaymentProcessor implements PaymentProcessor {
       processorFeeCents: Math.round(input.amountCents * 0.029) + 30,
       status: "succeeded",
     };
+  }
+
+  async saveCardForLater(_input: SaveCardInput): Promise<SaveCardResult> {
+    return { success: true, cardRef: `${SAVED_CARD_PREFIX}demo_${cryptoRandomId()}` };
+  }
+
+  async chargeSavedCard(input: ChargeSavedCardInput): Promise<ChargeResult> {
+    return this.chargeCustomer({
+      jobId: input.jobId,
+      customerId: input.customerId,
+      amountCents: input.amountCents,
+      description: input.description,
+    });
   }
 
   async payoutProvider(_input: PayoutProviderInput): Promise<PayoutResult> {

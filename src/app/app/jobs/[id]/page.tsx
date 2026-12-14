@@ -138,7 +138,7 @@ export default async function JobDetailPage({ params }: { params: Promise<{ id: 
     <div className="space-y-6">
       <Link href="/app/jobs" className="flex items-center gap-1.5 text-sm font-medium text-ink-soft hover:text-ink">
         <ArrowLeft className="h-4 w-4" />
-        All jobs
+        All bookings
       </Link>
 
       <div className="flex flex-wrap items-start justify-between gap-2">

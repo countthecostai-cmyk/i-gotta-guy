@@ -46,9 +46,9 @@ export default function TermsPage() {
       <h2>Prices, payments and tips</h2>
       <ul>
         <li>You&rsquo;ll see the price, including our service fee, before you confirm a job. Some jobs, like tree trimming, are priced by quote, which you approve first.</li>
-        <li>Payments are processed by Stripe. By paying you also agree to Stripe&rsquo;s terms.</li>
+        <li>When you book, your card is saved with Stripe. It&rsquo;s charged the price you confirmed only after you confirm the job is done. By paying you also agree to Stripe&rsquo;s terms.</li>
         <li>Tips are optional and go to your Guy.</li>
-        <li>You can cancel a job before the work starts and get a refund of what you paid for it. If there&rsquo;s a problem with completed work, report it from the job and our team will review it.</li>
+        <li>You can cancel a job before the work starts. Your card isn&rsquo;t charged for a cancelled job, and anything already paid is refunded. If there&rsquo;s a problem with completed work, report it from the job and our team will review it.</li>
         <li>Guys are paid out through Stripe after the job is completed, minus the platform fee shown to them.</li>
       </ul>
 

@@ -58,8 +58,8 @@ export function JobCompletionConfirm({ jobId }: { jobId: string }) {
         <div>
           <h2 className="font-display text-sm font-semibold text-ink">Is the job done?</h2>
           <p className="mt-0.5 text-sm text-ink-soft">
-            Take a look at the photos above. Confirming pays your Guy — only do this once the work is actually
-            finished.
+            Take a look at the photos above. Confirming charges the card you saved and pays your Guy, so only do
+            this once the work is actually finished.
           </p>
         </div>
       </div>
@@ -91,7 +91,7 @@ export function JobCompletionConfirm({ jobId }: { jobId: string }) {
           )}
           <div className="flex flex-wrap gap-2">
             <Button variant="trust" size="lg" onClick={handleConfirm} disabled={submitting}>
-              {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : "Confirm — the job is done"}
+              {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : "Confirm and pay"}
             </Button>
             <Button variant="outline" size="lg" onClick={() => setMode("reporting")} disabled={submitting}>
               Something&apos;s not right

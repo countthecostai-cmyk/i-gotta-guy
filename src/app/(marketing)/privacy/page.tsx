@@ -26,6 +26,7 @@ export default function PrivacyPage() {
         <li><strong>Payments:</strong> amounts, tips and payout records. Card details are entered on and stored by our payment processor, Stripe. We never see or store your full card number.</li>
         <li><strong>Guy details:</strong> if you work as a Guy, your bio, experience, services, service area, availability and the payout account you connect through Stripe.</li>
         <li><strong>Support and safety:</strong> support requests, reports you send, and blocks you set.</li>
+        <li><strong>Notification token:</strong> if you allow notifications in the iPhone app, a device token from Apple so we can send job updates to that phone. You can turn notifications off any time in your iPhone&rsquo;s Settings.</li>
         <li><strong>Basic technical data:</strong> sign-in session cookies and standard server logs (such as IP address and browser type) used to keep the service secure and working.</li>
       </ul>
       <p>
@@ -46,7 +47,7 @@ export default function PrivacyPage() {
       <h2>Who we share it with</h2>
       <ul>
         <li><strong>The other person on your job:</strong> customers and Guys see each other&rsquo;s name, job details and messages. A Guy sees the service address after accepting.</li>
-        <li><strong>Service providers that run the service for us:</strong> Supabase (database, sign-in and file storage), Vercel (website hosting) and Stripe (payments and payouts). They may use your information only to provide their services to us.</li>
+        <li><strong>Service providers that run the service for us:</strong> Supabase (database, sign-in and file storage), Vercel (website hosting), Stripe (payments and payouts) and Apple (delivering iPhone notifications). They may use your information only to provide their services to us.</li>
         <li><strong>When the law requires it,</strong> or to protect the safety and rights of our users or the public.</li>
       </ul>
 

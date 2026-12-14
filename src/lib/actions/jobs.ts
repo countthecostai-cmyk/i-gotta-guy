@@ -4,7 +4,8 @@ import { z } from "zod";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { getPaymentProcessor } from "@/lib/payments";
+import { getPaymentProcessor, isSavedCardRef } from "@/lib/payments";
+import { DIRECT_PAYOUT_REF } from "@/lib/payments/stripe-processor";
 import {
   calculatePricing, calculateProviderPayout, calculateReferralSplit, type AddonForPricing, type PlatformFeeRule,
 } from "@/lib/domain/pricing";
@@ -240,49 +241,38 @@ export async function createJobRequest(input: RequestJobInput) {
     return { jobId: job.id, redirectUrl: null as string | null, needsQuote: true };
   }
 
-  // Fixed-price service: charge now.
+  // Fixed-price service: pay after the job. Save the card now; it is
+  // charged in settleCompletedJob once the customer confirms the job is done.
   const processor = getPaymentProcessor();
-  const charge = await processor.chargeCustomer({
+  const saved = await processor.saveCardForLater({
     jobId: job.id,
     customerId: user.id,
-    amountCents: pricing.totalCents,
+    customerEmail: user.email ?? null,
     description: `${service.name} — I Gotta Guy`,
   });
 
-  const { data: payment } = await admin
-    .from("payments")
-    .insert({
-      job_id: job.id,
-      customer_id: user.id,
-      amount_cents: pricing.totalCents,
-      kind: "charge",
-      status: charge.status === "succeeded" ? "succeeded" : charge.status === "failed" ? "failed" : "pending",
-      processor: processor.name,
-      processor_payment_intent_id: charge.processorPaymentIntentId,
-      processor_fee_cents: charge.processorFeeCents,
-    })
-    .select()
-    .single();
+  await admin.from("payments").insert({
+    job_id: job.id,
+    customer_id: user.id,
+    amount_cents: pricing.totalCents,
+    kind: "charge",
+    status: saved.success ? "pending" : "failed",
+    processor: processor.name,
+    processor_payment_intent_id: saved.cardRef,
+    processor_fee_cents: 0,
+  });
 
-  if (!charge.success) {
-    await admin.from("jobs").update({ status: "CANCELLED", cancellation_reason: "Payment failed" }).eq("id", job.id);
-    await logStatus(admin, job.id, "CANCELLED", null, `system: payment failed${charge.failureReason ? ` — ${charge.failureReason}` : ""}`);
-    throw new ActionError(charge.failureReason ?? "Payment failed. Please try again.");
+  if (!saved.success) {
+    await admin.from("jobs").update({ status: "CANCELLED", cancellation_reason: "Card not saved" }).eq("id", job.id);
+    await logStatus(admin, job.id, "CANCELLED", null, `system: card not saved${saved.failureReason ? ` — ${saved.failureReason}` : ""}`);
+    throw new ActionError(saved.failureReason ?? "We couldn't save your card. Please try again.");
   }
 
-  if (charge.redirectUrl) {
-    // Live processor requires a hosted checkout redirect. Job stays
-    // REQUESTED; a webhook finalizes it to MATCHING on success.
-    return { jobId: job.id, redirectUrl: charge.redirectUrl, needsQuote: false };
+  if (saved.redirectUrl) {
+    // Live processor: the customer enters their card on Stripe's page. Job
+    // stays REQUESTED; the webhook moves it to MATCHING once the card is saved.
+    return { jobId: job.id, redirectUrl: saved.redirectUrl, needsQuote: false };
   }
-
-  // Demo / synchronous processor: finalize immediately.
-  await recordLedger(admin, job.id, payment?.id ?? null, [
-    { type: "charge", account: "customer", amount_cents: pricing.totalCents, description: "Customer payment" },
-    { type: "platform_fee", account: "platform", amount_cents: pricing.platformFeeCents, description: "Platform fee" },
-    { type: "processor_fee", account: "platform", amount_cents: charge.processorFeeCents, description: "Payment processor fee" },
-    { type: "discount", account: "platform", amount_cents: pricing.discountCents, description: "Promotion discount" },
-  ]);
 
   if (promotionId && pricing.discountCents > 0) {
     // Atomic, race-safe increment — only succeeds while still under the
@@ -297,7 +287,7 @@ export async function createJobRequest(input: RequestJobInput) {
     .from("jobs")
     .update({ status: nextStatus, guy_id: preferredGuy?.id ?? null })
     .eq("id", job.id);
-  await logStatus(admin, job.id, nextStatus, null, "system: payment confirmed");
+  await logStatus(admin, job.id, nextStatus, null, "system: card saved, customer pays after the job");
 
   if (preferredGuy) {
     await notify(preferredGuy.id, "job_accepted", "New job booked", `You've been requested directly for a ${service.name} job.`, { jobId: job.id });
@@ -547,34 +537,37 @@ export async function acceptQuote(input: z.infer<typeof acceptQuoteSchema>) {
     .maybeSingle();
   if (claimErr || !claimed) throw new ActionError("This job was just accepted for another Guy — please refresh.");
 
+  // Pay after the job: save the card now, charge it once the job is done.
   const processor = getPaymentProcessor();
-  const charge = await processor.chargeCustomer({
-    jobId: parsed.jobId, customerId: user.id, amountCents: pricing.totalCents,
+  const saved = await processor.saveCardForLater({
+    jobId: parsed.jobId,
+    customerId: user.id,
+    customerEmail: user.email ?? null,
     description: `${service?.name ?? "Service"} — I Gotta Guy`,
   });
 
-  const { data: payment } = await admin
-    .from("payments")
-    .insert({ job_id: parsed.jobId, customer_id: user.id, amount_cents: pricing.totalCents, status: charge.status === "succeeded" ? "succeeded" : "pending", processor: processor.name, processor_payment_intent_id: charge.processorPaymentIntentId, processor_fee_cents: charge.processorFeeCents })
-    .select()
-    .single();
+  await admin.from("payments").insert({
+    job_id: parsed.jobId,
+    customer_id: user.id,
+    amount_cents: pricing.totalCents,
+    kind: "charge",
+    status: saved.success ? "pending" : "failed",
+    processor: processor.name,
+    processor_payment_intent_id: saved.cardRef,
+    processor_fee_cents: 0,
+  });
 
-  if (!charge.success) {
-    // Payment failed after we'd already claimed the job — release the
-    // claim so the job reopens for negotiation instead of getting stuck
-    // ACCEPTED with no successful payment behind it.
+  if (!saved.success) {
+    // Card couldn't be saved after we'd already claimed the job — release
+    // the claim so the job reopens instead of sitting ACCEPTED with no card.
     await admin.from("jobs").update({ status: "MATCHING", guy_id: null }).eq("id", parsed.jobId).eq("status", "ACCEPTED");
-    await logStatus(admin, parsed.jobId, "MATCHING", null, `system: payment failed, reopened${charge.failureReason ? ` — ${charge.failureReason}` : ""}`);
-    throw new ActionError(charge.failureReason ?? "Payment failed.");
+    await logStatus(admin, parsed.jobId, "MATCHING", null, `system: card not saved, reopened${saved.failureReason ? ` — ${saved.failureReason}` : ""}`);
+    throw new ActionError(saved.failureReason ?? "We couldn't save your card.");
   }
-  if (charge.redirectUrl) {
-    // Live processor requires a hosted checkout redirect. The job is
-    // already claimed as ACCEPTED for this Guy above (so it stops showing
-    // as open), but the offer thread and competing threads aren't
-    // finalized until the checkout completes — the Stripe webhook only
-    // finalizes the legacy REQUESTED/QUOTED paths today, so wiring that up
-    // is tracked separately for whenever live Stripe payments are enabled.
-    return { redirectUrl: charge.redirectUrl };
+  if (saved.redirectUrl) {
+    // Live processor: card entry on Stripe's page. The Stripe webhook
+    // finalizes the offer threads once the card is saved.
+    return { redirectUrl: saved.redirectUrl };
   }
 
   await admin.from("quotes").update({ status: "accepted" }).eq("id", thread.id);
@@ -601,12 +594,6 @@ export async function acceptQuote(input: z.infer<typeof acceptQuoteSchema>) {
   }
 
   await notify(parsed.guyId, "job_accepted", "Offer accepted!", "The customer accepted your offer. Time to get it scheduled.", { jobId: parsed.jobId });
-
-  await recordLedger(admin, parsed.jobId, payment?.id ?? null, [
-    { type: "charge", account: "customer", amount_cents: pricing.totalCents, description: "Customer payment" },
-    { type: "platform_fee", account: "platform", amount_cents: pricing.platformFeeCents, description: "Platform fee" },
-    { type: "processor_fee", account: "platform", amount_cents: charge.processorFeeCents, description: "Payment processor fee" },
-  ]);
 
   revalidatePath(`/app/jobs/${parsed.jobId}`);
   revalidatePath(`/guy/jobs/${parsed.jobId}`);
@@ -767,6 +754,74 @@ export async function reportCompletionProblem(jobId: string, reason: string) {
  * the same way the normal guy-driven completion flow does — the Guy must
  * actually get paid, not just have the job's status flipped.
  */
+/**
+ * Pay after the job: charges the card saved at booking for the job's total.
+ * Returns true once the job is paid (now or already, e.g. older jobs paid
+ * upfront), false if the charge failed, in which case the Guy's payout waits.
+ */
+async function chargeForCompletedJob(admin: ReturnType<typeof createAdminClient>, job: Job): Promise<boolean> {
+  const { data: payment } = await admin
+    .from("payments")
+    .select("*")
+    .eq("job_id", job.id)
+    .eq("kind", "charge")
+    .order("created_at", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  if (!payment) {
+    console.error(`[chargeForCompletedJob] job ${job.id} has no charge payment row.`);
+    return false;
+  }
+  if (payment.status === "succeeded") return true;
+  if (!isSavedCardRef(payment.processor_payment_intent_id) || !["pending", "failed"].includes(payment.status)) {
+    console.error(`[chargeForCompletedJob] job ${job.id} payment ${payment.id} is ${payment.status}, not chargeable.`);
+    return false;
+  }
+
+  const processor = getPaymentProcessor();
+  const result = await processor.chargeSavedCard({
+    jobId: job.id,
+    customerId: job.customer_id,
+    amountCents: job.total_cents,
+    cardRef: payment.processor_payment_intent_id,
+    description: "I Gotta Guy — job payment",
+    // Same key every attempt for this job + amount, so Stripe never charges twice.
+    idempotencyKey: `igg-job-${job.id}-${job.total_cents}`,
+  });
+
+  if (!result.success) {
+    await admin.from("payments").update({ status: "failed" }).eq("id", payment.id);
+    await logStatus(admin, job.id, job.status as JobStatus, null, `system: card charge failed${result.failureReason ? ` — ${result.failureReason}` : ""}`);
+    await notify(
+      job.customer_id,
+      "support_update",
+      "We couldn't charge your card",
+      "Your job is done, but the card on file was declined. We'll reach out to sort it out.",
+      { jobId: job.id },
+    );
+    return false;
+  }
+
+  await admin
+    .from("payments")
+    .update({
+      status: "succeeded",
+      amount_cents: job.total_cents,
+      processor_payment_intent_id: result.processorPaymentIntentId,
+      processor_fee_cents: result.processorFeeCents,
+    })
+    .eq("id", payment.id);
+  await recordLedger(admin, job.id, payment.id, [
+    { type: "charge", account: "customer", amount_cents: job.total_cents, description: "Customer payment (after the job)" },
+    { type: "platform_fee", account: "platform", amount_cents: job.platform_fee_cents, description: "Platform fee" },
+    { type: "processor_fee", account: "platform", amount_cents: result.processorFeeCents, description: "Payment processor fee" },
+    { type: "discount", account: "platform", amount_cents: job.discount_cents, description: "Promotion discount" },
+  ]);
+  await logStatus(admin, job.id, job.status as JobStatus, null, "system: customer charged after the job");
+  await notify(job.customer_id, "payment_received", "Payment complete", "Thanks! Your card was charged for the finished job.", { jobId: job.id });
+  return true;
+}
+
 export async function settleCompletedJob(admin: ReturnType<typeof createAdminClient>, job: Job) {
   // Idempotency backstop: updateJobStatus's atomic status guard already
   // ensures this runs at most once per COMPLETED transition, but a payout
@@ -780,6 +835,10 @@ export async function settleCompletedJob(admin: ReturnType<typeof createAdminCli
     console.error(`[settleCompletedJob] job ${job.id} already has a payout — skipping duplicate settlement.`);
     return;
   }
+
+  // Pay after the job: charge the customer's saved card before paying the Guy.
+  const paid = await chargeForCompletedJob(admin, job);
+  if (!paid) return;
 
   const breakdown = {
     serviceAmountCents: job.service_amount_cents,
@@ -826,7 +885,11 @@ export async function settleCompletedJob(admin: ReturnType<typeof createAdminCli
       .from("guy_profiles")
       .update({ completed_jobs_count: (guy?.completed_jobs_count ?? 0) + 1 })
       .eq("id", job.guy_id!);
-    await notify(job.guy_id!, "payout_sent", "You got paid!", `Your payout for this job has been sent.`, { jobId: job.id });
+    if (payout.processorTransferId === DIRECT_PAYOUT_REF) {
+      await notify(job.guy_id!, "payout_sent", "Job paid", "The customer's payment for this job is in your Stripe account.", { jobId: job.id });
+    } else {
+      await notify(job.guy_id!, "payout_sent", "You got paid!", `Your payout for this job has been sent.`, { jobId: job.id });
+    }
   }
 }
 
@@ -887,6 +950,16 @@ export async function cancelJob(jobId: string, reason: string) {
     }
   }
 
+  // Pay after the job: a saved card that was never charged needs no
+  // refund. Mark it failed (= never charged) so it can't be charged later.
+  await admin
+    .from("payments")
+    .update({ status: "failed" })
+    .eq("job_id", jobId)
+    .eq("kind", "charge")
+    .eq("status", "pending")
+    .like("processor_payment_intent_id", "setup:%");
+
   const otherParty = job.customer_id === user.id ? job.guy_id : job.customer_id;
   if (otherParty) await notify(otherParty, "job_cancelled", "Job cancelled", reason || "The job was cancelled.", { jobId });
 
@@ -924,7 +997,27 @@ export async function addTip(input: z.infer<typeof tipSchema>) {
   }
 
   const processor = getPaymentProcessor();
-  const charge = await processor.chargeCustomer({ jobId: job.id, customerId: user.id, amountCents: parsed.amountCents, description: "Tip — I Gotta Guy" });
+  // Use the card the customer already paid for the job with, when there is one.
+  const { data: jobPayment } = await admin
+    .from("payments")
+    .select("processor_payment_intent_id, status")
+    .eq("job_id", job.id)
+    .eq("kind", "charge")
+    .eq("status", "succeeded")
+    .order("created_at", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  const savedCardRef = jobPayment?.processor_payment_intent_id ?? null;
+  const charge = savedCardRef && (processor.name === "demo" || savedCardRef.startsWith("pi_"))
+    ? await processor.chargeSavedCard({
+        jobId: job.id,
+        customerId: user.id,
+        amountCents: parsed.amountCents,
+        cardRef: savedCardRef,
+        description: "Tip — I Gotta Guy",
+        idempotencyKey: `igg-tip-${job.id}-${parsed.amountCents}-${Math.floor(Date.now() / 15_000)}`,
+      })
+    : await processor.chargeCustomer({ jobId: job.id, customerId: user.id, amountCents: parsed.amountCents, description: "Tip — I Gotta Guy" });
   if (!charge.success) throw new ActionError(charge.failureReason ?? "Tip payment failed.");
   if (charge.redirectUrl) return { redirectUrl: charge.redirectUrl };
 

@@ -7,6 +7,7 @@ import { Badge, Card, EmptyState } from "@/components/ui/primitives";
 import { formatCents } from "@/lib/domain/money";
 import { formatDateTime } from "@/components/guy/format";
 import { PayoutSetupBanner } from "@/components/guy/payout-setup-banner";
+import { stripePayoutMode } from "@/lib/payments/stripe-processor";
 
 export const metadata = { title: "Earnings" };
 
@@ -59,7 +60,7 @@ export default async function GuyEarningsPage() {
         <p className="mt-1 text-sm text-ink-soft">Your payout history and running totals.</p>
       </div>
 
-      {Boolean(process.env.STRIPE_SECRET_KEY) && (
+      {Boolean(process.env.STRIPE_SECRET_KEY) && stripePayoutMode() === "connect" && (
         <PayoutSetupBanner
           hasAccount={Boolean(guyProfile?.stripe_connect_account_id)}
           payoutsEnabled={Boolean(guyProfile?.stripe_payouts_enabled)}

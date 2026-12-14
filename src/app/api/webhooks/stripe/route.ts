@@ -63,23 +63,40 @@ export async function POST(req: Request) {
     const { data: job } = await admin.from("jobs").select("*").eq("id", jobId).single();
     if (!job) return NextResponse.json({ received: true });
 
-    await admin
-      .from("payments")
-      .update({ status: "succeeded" })
-      .eq("job_id", jobId)
-      .eq("processor_payment_intent_id", session.id);
+    // Pay after the job: a setup-mode session only saved the card. Nothing
+    // was charged, so no ledger rows yet; just move the job forward.
+    const cardSavedOnly = session.mode === "setup";
 
-    const { data: payment } = await admin.from("payments").select("*").eq("job_id", jobId).eq("processor_payment_intent_id", session.id).single();
+    if (!cardSavedOnly) {
+      await admin
+        .from("payments")
+        .update({ status: "succeeded" })
+        .eq("job_id", jobId)
+        .eq("processor_payment_intent_id", session.id);
 
-    await admin.from("transactions").insert([
-      { job_id: jobId, payment_id: payment?.id ?? null, type: "charge", account: "customer", amount_cents: job.total_cents, description: "Customer payment" },
-      { job_id: jobId, payment_id: payment?.id ?? null, type: "platform_fee", account: "platform", amount_cents: job.platform_fee_cents, description: "Platform fee" },
-    ]);
+      const { data: payment } = await admin.from("payments").select("*").eq("job_id", jobId).eq("processor_payment_intent_id", session.id).single();
+
+      await admin.from("transactions").insert([
+        { job_id: jobId, payment_id: payment?.id ?? null, type: "charge", account: "customer", amount_cents: job.total_cents, description: "Customer payment" },
+        { job_id: jobId, payment_id: payment?.id ?? null, type: "platform_fee", account: "platform", amount_cents: job.platform_fee_cents, description: "Platform fee" },
+      ]);
+    }
 
     if (job.status === "REQUESTED") {
       await admin.from("jobs").update({ status: "MATCHING" }).eq("id", jobId);
-      await admin.from("job_status_history").insert({ job_id: jobId, status: "MATCHING", changed_by: null, note: "system-payment-confirmed" });
-      await notify(job.customer_id, "job_matching", "Payment confirmed", "We're finding you a Guy now.", { jobId });
+      await admin.from("job_status_history").insert({
+        job_id: jobId,
+        status: "MATCHING",
+        changed_by: null,
+        note: cardSavedOnly ? "system: card saved, customer pays after the job" : "system-payment-confirmed",
+      });
+      await notify(
+        job.customer_id,
+        "job_matching",
+        cardSavedOnly ? "Card saved" : "Payment confirmed",
+        cardSavedOnly ? "You'll pay after the job is done. We're finding you a Guy now." : "We're finding you a Guy now.",
+        { jobId },
+      );
     } else if (job.status === "QUOTED") {
       await admin.from("jobs").update({ status: "ACCEPTED" }).eq("id", jobId);
       await admin.from("job_status_history").insert({ job_id: jobId, status: "ACCEPTED", changed_by: null, note: "system-payment-confirmed" });

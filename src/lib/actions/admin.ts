@@ -144,7 +144,26 @@ export async function adminRefundJob(jobId: string, reason: string) {
   await requireAdmin();
   const admin = createAdminClient();
   const { data: payment } = await admin.from("payments").select("*").eq("job_id", jobId).eq("kind", "charge").eq("status", "succeeded").maybeSingle();
-  if (!payment) throw new ActionError("No successful payment found for this job.");
+  if (!payment) {
+    // Pay after the job: the card may be saved but never charged. "Refund"
+    // then means: never charge it, and close the job as refunded.
+    const { data: released } = await admin
+      .from("payments")
+      .update({ status: "failed" })
+      .eq("job_id", jobId)
+      .eq("kind", "charge")
+      .in("status", ["pending", "failed"])
+      .like("processor_payment_intent_id", "setup:%")
+      .select()
+      .maybeSingle();
+    if (!released) throw new ActionError("No successful payment found for this job.");
+    await admin.from("jobs").update({ status: "REFUNDED" }).eq("id", jobId);
+    await admin.from("job_status_history").insert({ job_id: jobId, status: "REFUNDED", changed_by: null, note: `${reason} (card never charged)` });
+    const { data: job } = await admin.from("jobs").select("customer_id").eq("id", jobId).single();
+    if (job?.customer_id) await notify(job.customer_id, "job_cancelled", "You won't be charged", reason || "Your card won't be charged for this job.", { jobId });
+    revalidatePath("/admin/jobs");
+    return { success: true };
+  }
 
   const processor = getPaymentProcessor();
   const refund = await processor.refund({ jobId, processorPaymentIntentId: payment.processor_payment_intent_id, amountCents: payment.amount_cents, reason });

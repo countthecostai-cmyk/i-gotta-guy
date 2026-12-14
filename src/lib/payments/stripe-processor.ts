@@ -3,7 +3,9 @@ import Stripe from "stripe";
 import type {
   ChargeCustomerInput, ChargeResult, PayoutProviderInput, PayoutResult,
   RefundInput, RefundResult, PaymentProcessor,
+  SaveCardInput, SaveCardResult, ChargeSavedCardInput,
 } from "./types";
+import { SAVED_CARD_PREFIX } from "./types";
 import { SITE_URL } from "@/lib/config";
 
 /**
@@ -82,6 +84,97 @@ export class StripeConnectProcessor implements PaymentProcessor {
     }
   }
 
+  /**
+   * Pay after the job, step 1: a Checkout Session in setup mode saves the
+   * customer's card to a new Stripe Customer without charging anything.
+   */
+  async saveCardForLater(input: SaveCardInput): Promise<SaveCardResult> {
+    try {
+      const customer = await this.stripe.customers.create({
+        email: input.customerEmail ?? undefined,
+        metadata: { customer_id: input.customerId },
+      });
+      const session = await this.stripe.checkout.sessions.create({
+        mode: "setup",
+        currency: "usd",
+        customer: customer.id,
+        payment_method_types: ["card"],
+        metadata: { job_id: input.jobId, customer_id: input.customerId, purpose: "save_card" },
+        setup_intent_data: { description: input.description, metadata: { job_id: input.jobId } },
+        success_url: `${SITE_URL}/app/jobs/${input.jobId}?card=saved`,
+        cancel_url: `${SITE_URL}/app/jobs/${input.jobId}?card=cancelled`,
+      });
+      return { success: true, cardRef: `${SAVED_CARD_PREFIX}${session.id}`, redirectUrl: session.url ?? undefined };
+    } catch (err) {
+      return { success: false, cardRef: null, failureReason: err instanceof Error ? err.message : "Could not save your card" };
+    }
+  }
+
+  /** Finds the Stripe customer + card behind a saved-card ref or an earlier charge. */
+  private async resolveCard(cardRef: string): Promise<{ customer: string; paymentMethod: string } | null> {
+    if (cardRef.startsWith(SAVED_CARD_PREFIX)) {
+      const session = await this.stripe.checkout.sessions.retrieve(cardRef.slice(SAVED_CARD_PREFIX.length), {
+        expand: ["setup_intent"],
+      });
+      const setupIntent = session.setup_intent as Stripe.SetupIntent | string | null;
+      const pm = typeof setupIntent === "object" && setupIntent
+        ? (typeof setupIntent.payment_method === "string" ? setupIntent.payment_method : setupIntent.payment_method?.id)
+        : undefined;
+      const customer = typeof session.customer === "string" ? session.customer : session.customer?.id;
+      return pm && customer ? { customer, paymentMethod: pm } : null;
+    }
+    if (cardRef.startsWith("pi_")) {
+      const pi = await this.stripe.paymentIntents.retrieve(cardRef);
+      const pm = typeof pi.payment_method === "string" ? pi.payment_method : pi.payment_method?.id;
+      const customer = typeof pi.customer === "string" ? pi.customer : pi.customer?.id;
+      return pm && customer ? { customer, paymentMethod: pm } : null;
+    }
+    return null;
+  }
+
+  /**
+   * Pay after the job, step 2: charge the saved card with no customer
+   * present. A card that needs extra authentication fails here and is
+   * handled as a failed payment (support follows up).
+   */
+  async chargeSavedCard(input: ChargeSavedCardInput): Promise<ChargeResult> {
+    try {
+      const card = await this.resolveCard(input.cardRef);
+      if (!card) {
+        return { success: false, processorPaymentIntentId: null, processorFeeCents: 0, status: "failed", failureReason: "No saved card found for this job" };
+      }
+      const pi = await this.stripe.paymentIntents.create(
+        {
+          amount: input.amountCents,
+          currency: "usd",
+          customer: card.customer,
+          payment_method: card.paymentMethod,
+          off_session: true,
+          confirm: true,
+          description: input.description,
+          metadata: { job_id: input.jobId, customer_id: input.customerId },
+          expand: ["latest_charge.balance_transaction"],
+        },
+        { idempotencyKey: input.idempotencyKey },
+      );
+      const charge = pi.latest_charge as Stripe.Charge | string | null;
+      const balance = typeof charge === "object" && charge ? charge.balance_transaction : null;
+      const fee = typeof balance === "object" && balance ? balance.fee : 0;
+      if (pi.status === "succeeded") {
+        return { success: true, processorPaymentIntentId: pi.id, processorFeeCents: fee, status: "succeeded" };
+      }
+      return { success: false, processorPaymentIntentId: pi.id, processorFeeCents: 0, status: "failed", failureReason: `Payment ${pi.status}` };
+    } catch (err) {
+      return {
+        success: false,
+        processorPaymentIntentId: null,
+        processorFeeCents: 0,
+        status: "failed",
+        failureReason: err instanceof Error ? err.message : "Card charge failed",
+      };
+    }
+  }
+
   async payoutProvider(input: PayoutProviderInput): Promise<PayoutResult> {
     if (!input.connectAccountRef) {
       return { success: false, processorTransferId: null, status: "failed", failureReason: "Guy has no connected Stripe account" };
@@ -109,7 +202,16 @@ export class StripeConnectProcessor implements PaymentProcessor {
       return { success: false, processorRefundId: null, failureReason: "No payment intent to refund" };
     }
     try {
-      // `payments.processor_payment_intent_id` actually stores the Checkout
+      // Pay-after-the-job charges store the real PaymentIntent id.
+      if (input.processorPaymentIntentId.startsWith("pi_")) {
+        const refund = await this.stripe.refunds.create({
+          payment_intent: input.processorPaymentIntentId,
+          amount: input.amountCents,
+          reason: "requested_by_customer",
+        });
+        return { success: true, processorRefundId: refund.id };
+      }
+      // Older upfront charges: `payments.processor_payment_intent_id` actually stores the Checkout
       // Session id (`cs_...`) returned by chargeCustomer() above — the
       // webhook matches payment rows against it, so that storage can't
       // change without also touching route.ts. Stripe's refunds API takes

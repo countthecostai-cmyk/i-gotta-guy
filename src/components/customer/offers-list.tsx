@@ -185,7 +185,7 @@ function OfferCard({ jobId, offer }: { jobId: string; offer: OfferData }) {
           ) : (
             <div className="mt-3 flex gap-2">
               <Button className="flex-1" onClick={handleAccept} disabled={busy !== null}>
-                {busy === "accept" ? <Loader2 className="h-4 w-4 animate-spin" /> : "Accept & Pay"}
+                {busy === "accept" ? <Loader2 className="h-4 w-4 animate-spin" /> : "Accept offer"}
               </Button>
               <Button variant="outline" onClick={() => setShowCounter(true)} disabled={busy !== null}>
                 Counter

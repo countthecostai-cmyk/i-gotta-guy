@@ -25,6 +25,7 @@ jobs:
       - name: Build the app screens
         run: |
           npm ci --no-audit --no-fund
+          npm --prefix mobile ci --no-audit --no-fund
           npm run build:mobile
       - name: Serve them on http://localhost
         run: |

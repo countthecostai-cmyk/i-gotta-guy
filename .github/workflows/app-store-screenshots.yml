@@ -1,0 +1,51 @@
+name: App Store screenshots
+
+# Builds the app's bundled screens, serves them on http://localhost and takes
+# iPhone 6.9 inch screenshots (1320 x 2868) with Playwright. The pictures are
+# committed back to this branch under app-store/screenshots/.
+# Optional secrets for signed-in screens: IGG_REVIEW_EMAIL, IGG_REVIEW_PASSWORD.
+
+on:
+  push:
+    branches: [app-store-screenshots]
+    paths-ignore: ["app-store/screenshots/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Build the app screens
+        run: |
+          npm ci --no-audit --no-fund
+          npm run build:mobile
+      - name: Serve them on http://localhost
+        run: |
+          sudo python3 -m http.server 80 --directory mobile/www >/tmp/http.log 2>&1 &
+          sleep 2
+          curl -sf http://localhost/index.html >/dev/null
+      - name: Take screenshots
+        env:
+          IGG_REVIEW_EMAIL: ${{ secrets.IGG_REVIEW_EMAIL }}
+          IGG_REVIEW_PASSWORD: ${{ secrets.IGG_REVIEW_PASSWORD }}
+        run: |
+          mkdir -p /tmp/pw && cd /tmp/pw && npm init -y >/dev/null && npm install --no-audit --no-fund playwright@1
+          npx playwright install --with-deps chromium
+          cd "$GITHUB_WORKSPACE"
+          rm -rf app-store/screenshots
+          NODE_PATH=/tmp/pw/node_modules node --experimental-default-type=module app-store/screenshots.mjs || node -e "0"
+          ls -la app-store/screenshots
+      - name: Commit the screenshots
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add app-store/screenshots
+          git commit -m "App Store screenshots [skip ci]" || exit 0
+          git push

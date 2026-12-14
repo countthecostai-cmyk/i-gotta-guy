@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getPaymentProcessor } from "@/lib/payments";
+import { refundPayment } from "@/lib/payments/router";
 import { notify } from "./notifications";
 import { ActionError } from "./errors";
 import { settleCompletedJob, type Job } from "./jobs";
@@ -153,7 +154,7 @@ export async function adminRefundJob(jobId: string, reason: string) {
       .eq("job_id", jobId)
       .eq("kind", "charge")
       .in("status", ["pending", "failed"])
-      .like("processor_payment_intent_id", "setup:%")
+      .or("processor_payment_intent_id.like.setup:%,processor_payment_intent_id.like.venmo%")
       .select()
       .maybeSingle();
     if (!released) throw new ActionError("No successful payment found for this job.");
@@ -166,7 +167,7 @@ export async function adminRefundJob(jobId: string, reason: string) {
   }
 
   const processor = getPaymentProcessor();
-  const refund = await processor.refund({ jobId, processorPaymentIntentId: payment.processor_payment_intent_id, amountCents: payment.amount_cents, reason });
+  const refund = await refundPayment({ jobId, processorPaymentIntentId: payment.processor_payment_intent_id, amountCents: payment.amount_cents, reason });
   if (!refund.success) throw new ActionError(refund.failureReason ?? "Refund failed.");
 
   await admin.from("payments").update({ status: "refunded", refunded_cents: payment.amount_cents }).eq("id", payment.id);

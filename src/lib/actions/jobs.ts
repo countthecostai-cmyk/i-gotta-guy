@@ -4,7 +4,8 @@ import { z } from "zod";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { getPaymentProcessor, isSavedCardRef } from "@/lib/payments";
+import { getPaymentProcessor } from "@/lib/payments";
+import { chargeSaved, isChargeableRef, refundPayment, saveForLater, processorNameFor } from "@/lib/payments/router";
 import { DIRECT_PAYOUT_REF } from "@/lib/payments/stripe-processor";
 import {
   calculatePricing, calculateProviderPayout, calculateReferralSplit, type AddonForPricing, type PlatformFeeRule,
@@ -71,9 +72,10 @@ const requestJobSchema = z.object({
   scheduledStart: z.string().datetime().nullable().optional(),
   preferredGuyId: z.string().uuid().nullable().optional(),
   promotionCode: z.string().nullable().optional(),
+  payMethod: z.enum(["card", "venmo"]).default("card"),
 });
 
-export type RequestJobInput = z.infer<typeof requestJobSchema>;
+export type RequestJobInput = z.input<typeof requestJobSchema>;
 
 /**
  * The core "Request Service" action. Computes pricing server-side (never
@@ -243,8 +245,7 @@ export async function createJobRequest(input: RequestJobInput) {
 
   // Fixed-price service: pay after the job. Save the card now; it is
   // charged in settleCompletedJob once the customer confirms the job is done.
-  const processor = getPaymentProcessor();
-  const saved = await processor.saveCardForLater({
+  const saved = await saveForLater(parsed.payMethod, {
     jobId: job.id,
     customerId: user.id,
     customerEmail: user.email ?? null,
@@ -257,7 +258,7 @@ export async function createJobRequest(input: RequestJobInput) {
     amount_cents: pricing.totalCents,
     kind: "charge",
     status: saved.success ? "pending" : "failed",
-    processor: processor.name,
+    processor: saved.processorName,
     processor_payment_intent_id: saved.cardRef,
     processor_fee_cents: 0,
   });
@@ -492,7 +493,7 @@ export async function withdrawOffer(input: z.infer<typeof guyThreadSchema>) {
   return { success: true };
 }
 
-const acceptQuoteSchema = z.object({ jobId: z.string().uuid(), guyId: z.string().uuid() });
+const acceptQuoteSchema = z.object({ jobId: z.string().uuid(), guyId: z.string().uuid(), payMethod: z.enum(["card", "venmo"]).default("card") });
 
 /**
  * Customer accepts one Guy's current offer and pays. Atomically claims the
@@ -500,7 +501,7 @@ const acceptQuoteSchema = z.object({ jobId: z.string().uuid(), guyId: z.string()
  * Guy's concurrent claim), then declines every other Guy's still-open
  * offer thread on this job so nothing is left stale.
  */
-export async function acceptQuote(input: z.infer<typeof acceptQuoteSchema>) {
+export async function acceptQuote(input: z.input<typeof acceptQuoteSchema>) {
   const parsed = acceptQuoteSchema.parse(input);
   const { supabase, user } = await requireUser();
   const admin = createAdminClient();
@@ -538,8 +539,7 @@ export async function acceptQuote(input: z.infer<typeof acceptQuoteSchema>) {
   if (claimErr || !claimed) throw new ActionError("This job was just accepted for another Guy — please refresh.");
 
   // Pay after the job: save the card now, charge it once the job is done.
-  const processor = getPaymentProcessor();
-  const saved = await processor.saveCardForLater({
+  const saved = await saveForLater(parsed.payMethod, {
     jobId: parsed.jobId,
     customerId: user.id,
     customerEmail: user.email ?? null,
@@ -552,7 +552,7 @@ export async function acceptQuote(input: z.infer<typeof acceptQuoteSchema>) {
     amount_cents: pricing.totalCents,
     kind: "charge",
     status: saved.success ? "pending" : "failed",
-    processor: processor.name,
+    processor: saved.processorName,
     processor_payment_intent_id: saved.cardRef,
     processor_fee_cents: 0,
   });
@@ -773,13 +773,12 @@ async function chargeForCompletedJob(admin: ReturnType<typeof createAdminClient>
     return false;
   }
   if (payment.status === "succeeded") return true;
-  if (!isSavedCardRef(payment.processor_payment_intent_id) || !["pending", "failed"].includes(payment.status)) {
+  if (!isChargeableRef(payment.processor_payment_intent_id) || !["pending", "failed"].includes(payment.status)) {
     console.error(`[chargeForCompletedJob] job ${job.id} payment ${payment.id} is ${payment.status}, not chargeable.`);
     return false;
   }
 
-  const processor = getPaymentProcessor();
-  const result = await processor.chargeSavedCard({
+  const result = await chargeSaved({
     jobId: job.id,
     customerId: job.customer_id,
     amountCents: job.total_cents,
@@ -795,8 +794,8 @@ async function chargeForCompletedJob(admin: ReturnType<typeof createAdminClient>
     await notify(
       job.customer_id,
       "support_update",
-      "We couldn't charge your card",
-      "Your job is done, but the card on file was declined. We'll reach out to sort it out.",
+      "We couldn't complete your payment",
+      "Your job is done, but the payment on file didn't go through. We'll reach out to sort it out.",
       { jobId: job.id },
     );
     return false;
@@ -937,7 +936,7 @@ export async function cancelJob(jobId: string, reason: string) {
     .maybeSingle();
   if (payment) {
     const processor = getPaymentProcessor();
-    const refund = await processor.refund({ jobId, processorPaymentIntentId: payment.processor_payment_intent_id, amountCents: payment.amount_cents, reason });
+    const refund = await refundPayment({ jobId, processorPaymentIntentId: payment.processor_payment_intent_id, amountCents: payment.amount_cents, reason });
     if (refund.success) {
       await admin.from("payments").update({ status: "refunded", refunded_cents: payment.amount_cents }).eq("id", payment.id);
       await recordLedger(admin, jobId, payment.id, [{ type: "refund", account: "customer", amount_cents: payment.amount_cents, description: "Cancellation refund" }]);
@@ -958,7 +957,7 @@ export async function cancelJob(jobId: string, reason: string) {
     .eq("job_id", jobId)
     .eq("kind", "charge")
     .eq("status", "pending")
-    .like("processor_payment_intent_id", "setup:%");
+    .or("processor_payment_intent_id.like.setup:%,processor_payment_intent_id.like.venmo%");
 
   const otherParty = job.customer_id === user.id ? job.guy_id : job.customer_id;
   if (otherParty) await notify(otherParty, "job_cancelled", "Job cancelled", reason || "The job was cancelled.", { jobId });
@@ -1008,8 +1007,8 @@ export async function addTip(input: z.infer<typeof tipSchema>) {
     .limit(1)
     .maybeSingle();
   const savedCardRef = jobPayment?.processor_payment_intent_id ?? null;
-  const charge = savedCardRef && (processor.name === "demo" || savedCardRef.startsWith("pi_"))
-    ? await processor.chargeSavedCard({
+  const charge = savedCardRef && (processor.name === "demo" || savedCardRef.startsWith("pi_") || savedCardRef.startsWith("venmo:"))
+    ? await chargeSaved({
         jobId: job.id,
         customerId: user.id,
         amountCents: parsed.amountCents,
@@ -1023,7 +1022,7 @@ export async function addTip(input: z.infer<typeof tipSchema>) {
 
   const { data: payment } = await admin
     .from("payments")
-    .insert({ job_id: job.id, customer_id: user.id, amount_cents: parsed.amountCents, kind: "tip", status: "succeeded", processor: processor.name, processor_payment_intent_id: charge.processorPaymentIntentId, processor_fee_cents: charge.processorFeeCents })
+    .insert({ job_id: job.id, customer_id: user.id, amount_cents: parsed.amountCents, kind: "tip", status: "succeeded", processor: processorNameFor(charge.processorPaymentIntentId), processor_payment_intent_id: charge.processorPaymentIntentId, processor_fee_cents: charge.processorFeeCents })
     .select()
     .single();
 
@@ -1047,4 +1046,10 @@ export async function addTip(input: z.infer<typeof tipSchema>) {
 
   revalidatePath(`/app/jobs/${job.id}`);
   return { redirectUrl: null, success: true };
+}
+
+/** Which ways to pay the booking screens should offer. Venmo shows only once PayPal is set up. */
+export async function getPaymentOptions(): Promise<{ venmo: boolean }> {
+  const { venmoAvailable } = await import("@/lib/payments/paypal");
+  return { venmo: venmoAvailable() };
 }

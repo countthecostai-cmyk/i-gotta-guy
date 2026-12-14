@@ -1,12 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Loader2, ShieldCheck, Star, User } from "lucide-react";
 import { Card, Badge, ErrorState, Input, Label, Textarea } from "@/components/ui/primitives";
 import { Button } from "@/components/ui/button";
 import { formatCents, toCents } from "@/lib/domain/money";
-import { acceptQuote, customerCounterOffer, declineOffer } from "@/lib/actions/jobs";
+import { acceptQuote, customerCounterOffer, declineOffer, getPaymentOptions } from "@/lib/actions/jobs";
+import { PayMethodPicker, type PayMethod } from "./pay-method-picker";
 import { ActionError } from "@/lib/actions/errors";
 
 export interface OfferData {
@@ -55,12 +56,18 @@ function OfferCard({ jobId, offer }: { jobId: string; offer: OfferData }) {
   const [counterNote, setCounterNote] = useState("");
 
   const isMyTurn = offer.proposedBy === "guy";
+  const [venmoOffered, setVenmoOffered] = useState(false);
+  const [payMethod, setPayMethod] = useState<PayMethod>("card");
+  useEffect(() => {
+    if (!isMyTurn) return;
+    getPaymentOptions().then((o) => setVenmoOffered(o.venmo)).catch(() => setVenmoOffered(false));
+  }, [isMyTurn]);
 
   async function handleAccept() {
     setBusy("accept");
     setError(null);
     try {
-      const result = await acceptQuote({ jobId, guyId: offer.guyId });
+      const result = await acceptQuote({ jobId, guyId: offer.guyId, payMethod: venmoOffered ? payMethod : "card" });
       if (result.redirectUrl) {
         window.location.href = result.redirectUrl;
         return;
@@ -183,6 +190,12 @@ function OfferCard({ jobId, offer }: { jobId: string; offer: OfferData }) {
               </div>
             </form>
           ) : (
+            <>
+            {venmoOffered && (
+              <div className="mt-3">
+                <PayMethodPicker value={payMethod} onChange={setPayMethod} />
+              </div>
+            )}
             <div className="mt-3 flex gap-2">
               <Button className="flex-1" onClick={handleAccept} disabled={busy !== null}>
                 {busy === "accept" ? <Loader2 className="h-4 w-4 animate-spin" /> : "Accept offer"}
@@ -194,6 +207,7 @@ function OfferCard({ jobId, offer }: { jobId: string; offer: OfferData }) {
                 {busy === "decline" ? <Loader2 className="h-4 w-4 animate-spin" /> : "Decline"}
               </Button>
             </div>
+            </>
           )}
         </>
       ) : (

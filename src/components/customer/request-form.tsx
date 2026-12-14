@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, Calendar, Zap, Loader2 } from "lucide-react";
@@ -9,7 +9,8 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { calculatePricing, type PlatformFeeRule } from "@/lib/domain/pricing";
 import { formatCents } from "@/lib/domain/money";
-import { createJobRequest } from "@/lib/actions/jobs";
+import { createJobRequest, getPaymentOptions } from "@/lib/actions/jobs";
+import { PayMethodPicker, type PayMethod } from "./pay-method-picker";
 import { ActionError } from "@/lib/actions/errors";
 import { startGuestBooking, saveMyPhone } from "@/lib/actions/guest";
 import { createClient } from "@/lib/supabase/client";
@@ -100,6 +101,11 @@ export function RequestForm({
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [needsSignIn, setNeedsSignIn] = useState(false);
+  const [venmoOffered, setVenmoOffered] = useState(false);
+  const [payMethod, setPayMethod] = useState<PayMethod>("card");
+  useEffect(() => {
+    getPaymentOptions().then((o) => setVenmoOffered(o.venmo)).catch(() => setVenmoOffered(false));
+  }, []);
   // Guest booking: no account or code. The Guy calls or texts to confirm.
   const [guestInfo, setGuestInfo] = useState({
     fullName: "",
@@ -284,6 +290,7 @@ export function RequestForm({
       if (!addressId) throw new ActionError("Please choose or add a service address.");
 
       const result = await createJobRequest({
+        payMethod: venmoOffered ? payMethod : "card",
         serviceId: service.id,
         addressId,
         details,
@@ -418,6 +425,8 @@ export function RequestForm({
           />
         </Card>
 
+        {venmoOffered && !pricing.isEstimate && <PayMethodPicker value={payMethod} onChange={setPayMethod} />}
+
         {submitError && <ErrorState message={submitError} />}
         {needsSignIn && (
           <Link
@@ -443,7 +452,9 @@ export function RequestForm({
             </Button>
             {!pricing.isEstimate && (
               <p className="mt-2 text-center text-xs text-ink-soft">
-                Your card is saved now and charged only after the job is done.
+                {venmoOffered && payMethod === "venmo"
+                  ? "You approve Venmo now, and you're charged only after the job is done."
+                  : "Your card is saved now and charged only after the job is done."}
               </p>
             )}
           </div>

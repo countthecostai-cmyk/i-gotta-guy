@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import Stripe from "stripe";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { notify } from "@/lib/actions/notifications";
+import { advanceJobAfterPayment } from "@/lib/payments/advance-job";
 
 /**
  * Finalizes payments started via StripeConnectProcessor's hosted Checkout
@@ -82,63 +82,7 @@ export async function POST(req: Request) {
       ]);
     }
 
-    if (job.status === "REQUESTED") {
-      await admin.from("jobs").update({ status: "MATCHING" }).eq("id", jobId);
-      await admin.from("job_status_history").insert({
-        job_id: jobId,
-        status: "MATCHING",
-        changed_by: null,
-        note: cardSavedOnly ? "system: card saved, customer pays after the job" : "system-payment-confirmed",
-      });
-      await notify(
-        job.customer_id,
-        "job_matching",
-        cardSavedOnly ? "Card saved" : "Payment confirmed",
-        cardSavedOnly ? "You'll pay after the job is done. We're finding you a Guy now." : "We're finding you a Guy now.",
-        { jobId },
-      );
-    } else if (job.status === "QUOTED") {
-      await admin.from("jobs").update({ status: "ACCEPTED" }).eq("id", jobId);
-      await admin.from("job_status_history").insert({ job_id: jobId, status: "ACCEPTED", changed_by: null, note: "system-payment-confirmed" });
-    } else if (job.status === "ACCEPTED" && job.guy_id) {
-      // Multi-offer quote-acceptance path (acceptQuote() in jobs.ts). That
-      // action already claims the job ACCEPTED + sets guy_id BEFORE
-      // charging (so it stops showing as open the instant it's claimed),
-      // but with a live processor it returns early on charge.redirectUrl
-      // without finalizing the offer thread — that finalization happens
-      // here, once the hosted Checkout actually completes.
-      const { data: thread } = await admin
-        .from("quotes")
-        .select("id")
-        .eq("job_id", jobId)
-        .eq("guy_id", job.guy_id)
-        .eq("status", "pending")
-        .order("created_at", { ascending: false })
-        .limit(1)
-        .maybeSingle();
-      if (thread) await admin.from("quotes").update({ status: "accepted" }).eq("id", thread.id);
-      await admin.from("job_status_history").insert({ job_id: jobId, status: "ACCEPTED", changed_by: null, note: "system-payment-confirmed" });
-
-      const { data: otherOpenThreads } = await admin
-        .from("quotes")
-        .select("id, guy_id, created_at")
-        .eq("job_id", jobId)
-        .eq("status", "pending")
-        .neq("guy_id", job.guy_id)
-        .order("created_at", { ascending: false });
-      const latestByGuy = new Map<string, { id: string }>();
-      for (const row of otherOpenThreads ?? []) {
-        if (!latestByGuy.has(row.guy_id)) latestByGuy.set(row.guy_id, { id: row.id });
-      }
-      const idsToDecline = [...latestByGuy.values()].map((r) => r.id);
-      if (idsToDecline.length) {
-        await admin.from("quotes").update({ status: "declined" }).in("id", idsToDecline);
-        for (const otherGuyId of latestByGuy.keys()) {
-          await notify(otherGuyId, "job_declined", "Job filled", "The customer went with another Guy for this job.", { jobId });
-        }
-      }
-      await notify(job.guy_id, "job_accepted", "Offer accepted!", "The customer accepted your offer. Time to get it scheduled.", { jobId });
-    }
+    await advanceJobAfterPayment(admin, job, cardSavedOnly ? "card_saved" : "paid");
   } else if (event.type === "account.updated") {
     // Keep guy_profiles.stripe_payouts_enabled in sync with the connected
     // account's actual transfer capability, so settleCompletedJob's payout

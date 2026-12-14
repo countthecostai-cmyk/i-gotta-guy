@@ -101,7 +101,9 @@ export default async function CustomerHomePage() {
     group.services.push(lite);
   }
   const nonEmptyGroups = groups.filter((g) => g.services.length > 0);
-  const popular = nonEmptyGroups.flatMap((g) => g.services).slice(0, 6);
+  // With a small catalog, "Popular" would just repeat every service listed below it.
+  const allOffered = nonEmptyGroups.flatMap((g) => g.services);
+  const popular = allOffered.length > 6 ? allOffered.slice(0, 6) : [];
   const lawnMowing = (services ?? []).find((s) => s.slug === "lawn-mowing");
 
   const activeJobs = (activeJobsRaw as unknown as JobWithService[] | null) ?? [];

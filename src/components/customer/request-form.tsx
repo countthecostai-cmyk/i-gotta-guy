@@ -618,10 +618,13 @@ export function RequestForm({
         </section>
       )}
 
-      <section>
-        <Label htmlFor="description">Anything else your Guy should know? (optional)</Label>
-        <Textarea id="description" rows={3} value={description} onChange={(e) => setDescription(e.target.value)} />
-      </section>
+      {/* Services with their own "notes" question already ask this above. */}
+      {!service.request_fields.some((f) => f.key === "notes") && (
+        <section>
+          <Label htmlFor="description">Anything else your Guy should know? (optional)</Label>
+          <Textarea id="description" rows={3} value={description} onChange={(e) => setDescription(e.target.value)} />
+        </section>
+      )}
 
       <section>
         <Label htmlFor="promo">Promo code (optional)</Label>

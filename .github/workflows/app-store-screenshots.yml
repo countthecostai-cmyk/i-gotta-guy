@@ -41,7 +41,8 @@ jobs:
           npx playwright install --with-deps chromium
           cd "$GITHUB_WORKSPACE"
           rm -rf app-store/screenshots
-          NODE_PATH=/tmp/pw/node_modules node --experimental-default-type=module app-store/screenshots.mjs || node -e "0"
+          cp app-store/screenshots.mjs /tmp/pw/shots.mjs
+          OUT_DIR="$GITHUB_WORKSPACE/app-store/screenshots" node /tmp/pw/shots.mjs
           ls -la app-store/screenshots
       - name: Commit the screenshots
         run: |

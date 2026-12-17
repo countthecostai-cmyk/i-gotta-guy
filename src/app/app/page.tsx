@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { Sprout, TreePalm } from "lucide-react";
+import { Sprout } from "lucide-react";
+import { PHOTOS } from "@/lib/marketing/photos";
 import { createClient } from "@/lib/supabase/server";
 import { EmptyState } from "@/components/ui/primitives";
 import { ServiceBrowser, type CategoryGroup } from "@/components/customer/service-browser";
@@ -112,20 +113,20 @@ export default async function CustomerHomePage() {
 
   return (
     <div className="space-y-8">
-      <div className="relative overflow-hidden rounded-3xl border border-brand/25 bg-gradient-to-br from-[#1d4420] via-[#10291a] to-[#0a160d] p-6 sm:p-7">
-        <div className="mow-stripes absolute inset-0" aria-hidden="true" />
-        <TreePalm className="absolute -bottom-5 -right-4 h-36 w-36 text-brand/15" aria-hidden="true" />
-        <div className="relative">
-          <h1 className="font-poster text-4xl font-black leading-[0.95] text-ink sm:text-5xl">
-            What do you <span className="text-grass">need done?</span>
+      <div className="photo-wash relative isolate overflow-hidden rounded-xl border border-line">
+        {/* eslint-disable-next-line @next/next/no-img-element -- remote photo CDN */}
+        <img src={PHOTOS.appBanner} alt="" className="absolute inset-0 -z-10 h-full w-full object-cover" />
+        <div className="relative z-10 p-6 sm:p-7">
+          <h1 className="font-poster text-4xl text-white sm:text-5xl">
+            What do you <span className="text-brand">need done?</span>
           </h1>
-          <p className="mt-2 max-w-sm text-sm text-ink-soft">
+          <p className="mt-2 max-w-sm text-sm text-[#d5dcd6]">
             Tell us about the job. You&apos;ll see the price before anything is booked.
           </p>
           {lawnMowing && (
             <Link
               href={`/app/request/${lawnMowing.slug}`}
-              className="tap-target mt-5 inline-flex items-center gap-2 rounded-full bg-brand px-5 py-2.5 text-sm font-semibold text-on-brand shadow-[0_6px_24px_-8px_rgba(168,224,74,0.6)] transition-colors hover:bg-brand-dark"
+              className="tap-target mt-5 inline-flex items-center gap-2 rounded-md bg-brand px-5 py-2.5 text-sm font-semibold text-on-brand transition-colors hover:bg-brand-dark"
             >
               <Sprout className="h-4 w-4" aria-hidden="true" />
               Book a mow

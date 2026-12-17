@@ -30,7 +30,7 @@ export default function DemoHome() {
     <div className="relative min-h-dvh overflow-hidden bg-paper">
       <div className="mow-stripes absolute inset-0" aria-hidden="true" />
       <div className="relative mx-auto max-w-md px-5 pb-16 pt-12">
-        <BrandIcon className="mx-auto h-28 w-28 drop-shadow-[0_0_30px_rgba(168,224,74,0.35)]" />
+        <BrandIcon className="mx-auto h-28 w-28" />
         <h1 className="mt-6 text-center font-poster text-5xl font-black leading-[0.95] text-ink">
           The I Gotta Guy <span className="text-grass">app</span>
         </h1>

@@ -1,29 +1,30 @@
 import { cn } from "@/lib/utils";
 
 /**
- * The I Gotta Guy Lawn Service badge (black disc, palm tree, "GUY" in
- * sun-to-grass gradient), redrawn as a crisp vector from the hat/flyer
- * artwork. Lives at public/brand/igg-badge.svg; PNG renders of it are under
- * public/icons and public/brand.
+ * I Gotta Guy Lawn Service mark, "Work Crew" look (Dec 2026): a plain green
+ * square with "IGG", like the lettering on a work truck door. The original
+ * hat badge (public/brand/igg-badge.svg) is still the app icon.
  */
 export function BrandIcon({ className }: { className?: string }) {
   return (
-    // eslint-disable-next-line @next/next/no-img-element -- small static SVG; next/image adds nothing here
-    <img
-      src="/brand/igg-badge.svg"
-      alt="I Gotta Guy Lawn Service"
-      width={512}
-      height={512}
-      className={cn("inline-block shrink-0 object-contain", className)}
-    />
+    <span
+      role="img"
+      aria-label="I Gotta Guy Lawn Service"
+      className={cn(
+        "inline-grid h-10 w-10 shrink-0 place-items-center rounded-md bg-brand font-poster text-[13px] font-extrabold tracking-[0.04em] text-on-brand [container-type:inline-size]",
+        className,
+      )}
+    >
+      <span className="text-[34cqw] leading-none" aria-hidden="true">
+        IGG
+      </span>
+    </span>
   );
 }
 
 /**
- * Site wordmark: the badge plus a condensed "I GOTTA GUY" lockup. At header
- * size the badge's own lettering is too small to read, so the text lockup
- * carries the name and the badge carries the look. Pass `showText={false}`
- * for badge-only placements.
+ * Site wordmark: the IGG square plus "I Gotta Guy" and a small line under it.
+ * Pass `showText={false}` for mark-only placements.
  */
 export function Wordmark({
   className,
@@ -40,15 +41,11 @@ export function Wordmark({
 }) {
   return (
     <span className={cn("inline-flex items-center gap-2.5", className)}>
-      {showIcon && <BrandIcon className={cn("h-10 w-10 drop-shadow-[0_0_12px_rgba(168,224,74,0.25)]", iconClassName)} />}
+      {showIcon && <BrandIcon className={iconClassName} />}
       {showText ? (
         <span className="flex flex-col leading-none">
-          <span className={cn("font-poster text-xl font-extrabold tracking-wide text-ink", textClassName)}>
-            I Gotta <span className="text-grass">Guy</span>
-          </span>
-          <span className="mt-0.5 font-poster text-[10px] font-semibold tracking-[0.28em] text-ink-soft">
-            Lawn Service
-          </span>
+          <span className={cn("font-poster text-lg font-bold text-ink", textClassName)}>I Gotta Guy</span>
+          <span className="mt-1 text-[11px] font-medium text-ink-soft">Lawn Service · Corpus Christi</span>
         </span>
       ) : (
         <span className="sr-only">I Gotta Guy</span>

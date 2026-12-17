@@ -12,7 +12,7 @@ const SERVICES = [
 export default function DemoCustomerHome() {
   return (
     <div className="space-y-8">
-      <div className="relative overflow-hidden rounded-3xl border border-brand/25 bg-gradient-to-br from-[#1d4420] via-[#10291a] to-[#0a160d] p-6">
+      <div className="relative overflow-hidden rounded-3xl border border-brand/25 bg-paper-raised p-6">
         <div className="mow-stripes absolute inset-0" aria-hidden="true" />
         <TreePalm className="absolute -bottom-5 -right-4 h-36 w-36 text-brand/15" aria-hidden="true" />
         <div className="relative">
@@ -25,7 +25,7 @@ export default function DemoCustomerHome() {
           </p>
           <Link
             href="/demo/app/request"
-            className="mt-5 inline-flex items-center gap-2 rounded-full bg-brand px-5 py-2.5 text-sm font-semibold text-on-brand shadow-[0_6px_24px_-8px_rgba(168,224,74,0.6)] hover:bg-brand-dark"
+            className="mt-5 inline-flex items-center gap-2 rounded-full bg-brand px-5 py-2.5 text-sm font-semibold text-on-brand hover:bg-brand-dark"
           >
             <Sprout className="h-4 w-4" aria-hidden="true" />
             Book a mow

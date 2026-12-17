@@ -4,14 +4,10 @@
 @import "@fontsource/inter/500.css";
 @import "@fontsource/inter/600.css";
 @import "@fontsource/inter/700.css";
-@import "@fontsource/plus-jakarta-sans/500.css";
-@import "@fontsource/plus-jakarta-sans/600.css";
-@import "@fontsource/plus-jakarta-sans/700.css";
-@import "@fontsource/plus-jakarta-sans/800.css";
-@import "@fontsource/barlow-condensed/600.css";
-@import "@fontsource/barlow-condensed/700.css";
-@import "@fontsource/barlow-condensed/800.css";
-@import "@fontsource/barlow-condensed/900.css";
+@import "@fontsource/barlow/500.css";
+@import "@fontsource/barlow/600.css";
+@import "@fontsource/barlow/700.css";
+@import "@fontsource/barlow/800.css";
 
 /* Let Tailwind see the class names used in the shared pages and components. */
 @source "../../../src";
@@ -19,8 +15,7 @@
 
 :root {
   --font-inter: "Inter";
-  --font-jakarta: "Plus Jakarta Sans";
-  --font-barlow-condensed: "Barlow Condensed";
+  --font-barlow: "Barlow";
 }
 
 /* Feel like an app, not a web page: no rubber-band bounce, no grey tap

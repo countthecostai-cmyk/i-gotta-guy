@@ -42,7 +42,7 @@ export default function DemoGuyHome() {
 
       <section>
         <h2 className="mb-3 font-poster text-2xl font-extrabold text-ink">Up next</h2>
-        <div className="rounded-2xl border border-brand/40 bg-gradient-to-br from-[#1d4420] to-[#0d1d11] p-4">
+        <div className="rounded-2xl border border-brand/40 bg-paper-raised p-4">
           <div className="flex items-start justify-between">
             <div>
               <p className="font-semibold text-ink">Lawn Mowing · Jordan</p>

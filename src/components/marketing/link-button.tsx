@@ -8,11 +8,11 @@ import { cn } from "@/lib/utils";
  * marketing site use this instead — same visual language, real <a> tags.
  */
 const linkButtonVariants = cva(
-  "tap-target inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-brand",
+  "tap-target inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-brand",
   {
     variants: {
       variant: {
-        primary: "bg-brand text-on-brand font-semibold hover:bg-brand-dark shadow-[0_6px_24px_-8px_rgba(168,224,74,0.6)]",
+        primary: "bg-brand text-on-brand font-semibold hover:bg-brand-dark",
         secondary: "bg-ink text-paper hover:bg-ink/90",
         outline: "border border-line bg-transparent text-ink hover:bg-ink/5",
         ghost: "text-ink hover:bg-ink/5",

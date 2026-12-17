@@ -1,36 +1,27 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import {
-  ArrowRight,
-  BadgeCheck,
-  Clock,
-  HandCoins,
-  TreePalm,
-} from "lucide-react";
+import { ArrowRight, BadgeCheck, Camera, Clock, HandCoins, ShieldCheck } from "lucide-react";
 import { LinkButton } from "@/components/marketing/link-button";
-import { BrandIcon } from "@/components/ui/brand-mark";
-import { SERVICE_ICONS } from "@/lib/marketing/service-icons";
-import {
-  FEATURED_SERVICES,
-  HOW_IT_WORKS_STEPS,
-} from "@/lib/marketing/content";
+import { FEATURED_SERVICES, HOW_IT_WORKS_STEPS } from "@/lib/marketing/content";
+import { PHOTOS, SERVICE_PHOTOS } from "@/lib/marketing/photos";
 
 export const metadata: Metadata = {
   title: { absolute: "I Gotta Guy Lawn Service — Need something done? We got a guy." },
   description:
-    "Lawn mowing and tree trimming from a trusted local Guy. See your price up front, track the job from your phone, and pay when it's done.",
+    "Lawn mowing and tree trimming from a trusted local Guy in Corpus Christi. See your price up front, track the job from your phone, and pay when it's done.",
   alternates: { canonical: "/" },
 };
 
-
-function SectionEyebrow({ children }: { children: React.ReactNode }) {
-  return (
-    <p className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.22em] text-brand">
-      <span className="h-px w-6 bg-brand" aria-hidden="true" />
-      {children}
-    </p>
-  );
+function Eyebrow({ children }: { children: React.ReactNode }) {
+  return <p className="text-[13px] font-bold uppercase tracking-[0.08em] text-brand">{children}</p>;
 }
+
+const TRUST = [
+  { icon: HandCoins, title: "Price up front", text: "Mowing shows a price before you book." },
+  { icon: BadgeCheck, title: "Rated local Guys", text: "Every job is rated and reviewed." },
+  { icon: Clock, title: "Booked in minutes", text: "Pick a time, or as soon as possible." },
+  { icon: ShieldCheck, title: "Pay when it's done", text: "Look it over first, then pay and tip." },
+];
 
 export default async function HomePage() {
   // Customers can browse and price a job without an account, so every
@@ -39,155 +30,124 @@ export default async function HomePage() {
 
   return (
     <>
-      {/* ---------------- Hero ---------------- */}
-      <section className="relative isolate overflow-hidden border-b border-line">
-        <div className="mow-stripes absolute inset-0 -z-10" aria-hidden="true" />
-        <div
-          className="glow-lime absolute -right-40 -top-40 -z-10 h-[720px] w-[720px] opacity-80"
-          aria-hidden="true"
+      {/* ---------------- Hero: full-width photo ---------------- */}
+      <section className="photo-wash relative isolate flex min-h-[600px] items-end overflow-hidden sm:min-h-[640px]">
+        {/* eslint-disable-next-line @next/next/no-img-element -- remote photo CDN, sized by srcSet */}
+        <img
+          src={PHOTOS.hero}
+          srcSet={`${PHOTOS.heroSmall} 1100w, ${PHOTOS.hero} 2200w`}
+          sizes="100vw"
+          alt="A lawn being mowed in a back yard"
+          className="absolute inset-0 -z-10 h-full w-full object-cover"
+          fetchPriority="high"
         />
-        <div
-          className="absolute inset-x-0 bottom-0 -z-10 h-40 bg-gradient-to-t from-[#0d2412] to-transparent"
-          aria-hidden="true"
-        />
-
-        <div className="mx-auto grid max-w-7xl items-center gap-12 px-4 pb-16 pt-10 sm:px-6 md:pb-24 md:pt-16 lg:grid-cols-[1.1fr_0.9fr] lg:px-8">
-          <div>
-            <p className="inline-flex items-center gap-2 rounded-full border border-brand/30 bg-brand-light px-3 py-1 text-xs font-semibold text-brand-dark">
-              <TreePalm className="h-3.5 w-3.5" aria-hidden="true" />
-              Lawn mowing & tree trimming, booked from your phone
-            </p>
-            <h1 className="mt-6 font-poster text-[3.4rem] font-black leading-[0.9] text-ink sm:text-7xl lg:text-[5.6rem]">
-              Need something done?
-              <span className="mt-1 block text-grass drop-shadow-[0_4px_30px_rgba(168,224,74,0.25)]">
-                We got a guy.
-              </span>
-            </h1>
-            <p className="mt-6 max-w-xl text-lg leading-relaxed text-ink-soft">
-              Fresh-cut lawns, clean edges, and yards that look taken care of. Request a mow or a tree trim, see the price before you book, and track your Guy right from your phone.
-            </p>
-
-            <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-              <LinkButton href={requestHref} size="lg" className="h-14 px-8 text-base">
-                Book a mow
-                <ArrowRight className="h-5 w-5" aria-hidden="true" />
-              </LinkButton>
-              <LinkButton href="/services" variant="outline" size="lg" className="h-14 px-8 text-base">
-                See our services
-              </LinkButton>
-            </div>
-
-            <dl className="mt-10 grid max-w-xl grid-cols-3 gap-3">
-              {[
-                { icon: HandCoins, label: "Price up front", sr: "Pricing" },
-                { icon: Clock, label: "Fast booking", sr: "Speed" },
-                { icon: BadgeCheck, label: "Rated local Guys", sr: "Trust" },
-              ].map((item) => (
-                <div key={item.label} className="card-glass rounded-2xl px-3 py-3">
-                  <dt className="sr-only">{item.sr}</dt>
-                  <dd className="flex flex-col gap-1.5 text-sm font-semibold text-ink sm:flex-row sm:items-center">
-                    <item.icon className="h-5 w-5 shrink-0 text-brand" aria-hidden="true" />
-                    {item.label}
-                  </dd>
-                </div>
-              ))}
-            </dl>
-          </div>
-
-          <div className="relative mx-auto flex w-full max-w-md justify-center lg:max-w-none">
-            <div className="glow-lime absolute inset-0 scale-110" aria-hidden="true" />
-            <BrandIcon className="relative h-auto w-[78%] max-w-[440px] drop-shadow-[0_30px_60px_rgba(0,0,0,0.6)]" />
+        <div className="relative z-10 mx-auto w-full max-w-7xl px-4 pb-16 pt-28 sm:px-6 md:pb-20 lg:px-8">
+          <Eyebrow>Lawn mowing &amp; tree trimming in Corpus Christi</Eyebrow>
+          <h1 className="mt-3 max-w-3xl font-poster text-[2.9rem] text-white sm:text-6xl lg:text-7xl">
+            Need something done? <span className="text-brand">We got a guy.</span>
+          </h1>
+          <p className="mt-5 max-w-xl text-lg leading-relaxed text-[#d5dcd6]">
+            Fresh-cut lawns and well-kept trees from a local, rated Guy. See your price before you book, track the
+            job from your phone, and pay after it&rsquo;s done.
+          </p>
+          <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+            <LinkButton href={requestHref} size="lg" className="h-14 px-8 text-base">
+              Book a mow
+              <ArrowRight className="h-5 w-5" aria-hidden="true" />
+            </LinkButton>
+            <LinkButton
+              href="/services/tree-trimming"
+              variant="outline"
+              size="lg"
+              className="h-14 border-white/70 px-8 text-base text-white hover:bg-white/10"
+            >
+              Get a tree quote
+            </LinkButton>
           </div>
         </div>
+      </section>
+
+      {/* ---------------- Trust bar ---------------- */}
+      <section className="border-b border-line bg-paper-raised">
+        <dl className="mx-auto grid max-w-7xl grid-cols-1 gap-6 px-4 py-8 sm:grid-cols-2 sm:px-6 lg:grid-cols-4 lg:px-8">
+          {TRUST.map((item) => (
+            <div key={item.title} className="flex items-start gap-3.5">
+              <item.icon className="mt-0.5 h-6 w-6 shrink-0 text-brand" aria-hidden="true" />
+              <div>
+                <dt className="font-semibold text-ink">{item.title}</dt>
+                <dd className="mt-0.5 text-sm text-ink-soft">{item.text}</dd>
+              </div>
+            </div>
+          ))}
+        </dl>
       </section>
 
       {/* ---------------- Services ---------------- */}
       <section className="border-b border-line">
         <div className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
-          <div className="flex flex-wrap items-end justify-between gap-6">
-            <div className="max-w-2xl">
-              <SectionEyebrow>What we handle</SectionEyebrow>
-              <h2 className="mt-3 font-poster text-5xl font-black text-ink sm:text-6xl">
-                Your yard, <span className="text-grass">handled.</span>
-              </h2>
-              <p className="mt-3 text-ink-soft">
-                Two things, done right: fresh-cut lawns and well-kept trees, from a local Guy who
-                shows up when they say they will.
-              </p>
-            </div>
-            <Link
-              href="/services"
-              className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand hover:text-brand-dark"
-            >
-              See both services
-              <ArrowRight className="h-4 w-4" aria-hidden="true" />
-            </Link>
+          <div className="max-w-2xl">
+            <Eyebrow>Services</Eyebrow>
+            <h2 className="mt-2 font-poster text-4xl text-ink sm:text-5xl">Two things, done right.</h2>
+            <p className="mt-3 text-ink-soft">
+              Every visit is handled by a local Guy who knows South Texas grass and trees.
+            </p>
           </div>
 
-          <div className="mt-10 grid gap-5 md:grid-cols-2">
-            {FEATURED_SERVICES.map((service, i) => {
-              const Icon = SERVICE_ICONS[service.icon];
-              return (
-                <Link
-                  key={service.slug}
-                  href={`/services/${service.slug}`}
-                  className={
-                    i === 0
-                      ? "group relative overflow-hidden rounded-3xl border border-brand/40 bg-gradient-to-br from-[#1f4a1f] via-[#12301a] to-[#0b1a0f] p-7 transition hover:border-brand/70 sm:p-9"
-                      : "group relative overflow-hidden rounded-3xl border border-line bg-paper-raised p-7 transition hover:border-brand/40 sm:p-9"
-                  }
-                >
-                  {i === 0 && <div className="mow-stripes absolute inset-0 opacity-70" aria-hidden="true" />}
-                  <div className="relative flex h-full flex-col">
-                    <div className="flex items-center justify-between gap-3">
-                      <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-brand text-on-brand">
-                        <Icon className="h-7 w-7" aria-hidden="true" />
-                      </span>
-                      <span className="rounded-full bg-black/30 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider text-sun">
-                        {service.tag}
-                      </span>
-                    </div>
-                    <h3 className="mt-6 font-poster text-5xl font-black text-ink">{service.name}</h3>
-                    <p className="mt-2 max-w-sm text-ink-soft">{service.blurb}</p>
-                    <ul className="mt-6 space-y-2.5 text-sm text-ink">
-                      {service.points.map((line) => (
-                        <li key={line} className="flex items-center gap-2.5">
-                          <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-brand" aria-hidden="true" />
-                          {line}
-                        </li>
-                      ))}
-                    </ul>
-                    <span className="mt-auto inline-flex items-center gap-1.5 pt-8 text-sm font-semibold text-brand">
-                      {service.cta}
-                      <ArrowRight
-                        className="h-4 w-4 transition-transform group-hover:translate-x-0.5"
-                        aria-hidden="true"
-                      />
-                    </span>
-                  </div>
-                </Link>
-              );
-            })}
+          <div className="mt-10 grid gap-6 md:grid-cols-2">
+            {FEATURED_SERVICES.map((service) => (
+              <Link
+                key={service.slug}
+                href={`/services/${service.slug}`}
+                className="group overflow-hidden rounded-md border border-line bg-paper-raised transition hover:border-brand/60"
+              >
+                <div className="relative aspect-[3/2] overflow-hidden">
+                  {/* eslint-disable-next-line @next/next/no-img-element -- remote photo CDN */}
+                  <img
+                    src={SERVICE_PHOTOS[service.slug]}
+                    alt=""
+                    loading="lazy"
+                    className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+                  />
+                  <span className="absolute left-4 top-4 rounded bg-paper/85 px-2.5 py-1 text-xs font-semibold text-ink">
+                    {service.tag}
+                  </span>
+                </div>
+                <div className="p-6 sm:p-7">
+                  <h3 className="font-poster text-3xl text-ink">{service.name}</h3>
+                  <p className="mt-2 text-ink-soft">{service.blurb}</p>
+                  <ul className="mt-5 space-y-2 text-sm text-ink">
+                    {service.points.map((line) => (
+                      <li key={line} className="flex items-center gap-2.5">
+                        <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-brand" aria-hidden="true" />
+                        {line}
+                      </li>
+                    ))}
+                  </ul>
+                  <span className="mt-6 inline-flex items-center gap-1.5 text-sm font-semibold text-brand">
+                    {service.cta}
+                    <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+                  </span>
+                </div>
+              </Link>
+            ))}
           </div>
         </div>
       </section>
 
       {/* ---------------- How it works ---------------- */}
-      <section className="relative overflow-hidden border-b border-line bg-paper-raised">
+      <section className="border-b border-line bg-paper-raised">
         <div className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
           <div className="max-w-2xl">
-            <SectionEyebrow>How it works</SectionEyebrow>
-            <h2 className="mt-3 font-poster text-5xl font-black text-ink sm:text-6xl">
-              Four steps to a <span className="text-grass">fresh cut.</span>
-            </h2>
+            <Eyebrow>How it works</Eyebrow>
+            <h2 className="mt-2 font-poster text-4xl text-ink sm:text-5xl">Booked in a couple of minutes.</h2>
           </div>
-          <ol className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          <ol className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
             {HOW_IT_WORKS_STEPS.map((step, i) => (
-              <li key={step.title} className="relative rounded-3xl border border-line bg-paper p-6">
-                <span className="font-poster text-7xl font-black leading-none text-grass opacity-90">
-                  0{i + 1}
+              <li key={step.title} className="rounded-md border border-line bg-paper p-6">
+                <span className="grid h-9 w-9 place-items-center rounded bg-brand font-poster text-lg text-on-brand">
+                  {i + 1}
                 </span>
-                <h3 className="mt-4 font-display text-lg font-bold text-ink">{step.title}</h3>
+                <h3 className="mt-4 font-poster text-xl text-ink">{step.title}</h3>
                 <p className="mt-2 text-sm leading-relaxed text-ink-soft">{step.description}</p>
               </li>
             ))}
@@ -195,26 +155,63 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* ---------------- Final CTA ---------------- */}
-      <section className="relative isolate overflow-hidden">
-        <div className="mow-stripes absolute inset-0 -z-10" aria-hidden="true" />
-        <div className="glow-lime absolute left-1/2 top-1/2 -z-10 h-[600px] w-[900px] -translate-x-1/2 -translate-y-1/2 opacity-70" aria-hidden="true" />
-        <div className="mx-auto flex max-w-4xl flex-col items-center px-4 py-24 text-center sm:px-6 lg:px-8">
-          <BrandIcon className="h-28 w-28" />
-          <h2 className="mt-8 font-poster text-6xl font-black leading-[0.9] text-ink sm:text-7xl">
-            Grass getting tall?
-            <span className="block text-grass">We got a guy.</span>
-          </h2>
-          <p className="mx-auto mt-5 max-w-md text-ink-soft">
-            Book your first mow in a couple of minutes. You&rsquo;ll see the price before anything is
-            booked.
-          </p>
-          <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
-            <LinkButton href={requestHref} size="lg" className="h-14 px-8 text-base">
-              Book a mow
+      {/* ---------------- Why neighbors book us ---------------- */}
+      <section className="border-b border-line">
+        <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 py-20 sm:px-6 lg:grid-cols-2 lg:gap-16 lg:px-8">
+          {/* eslint-disable-next-line @next/next/no-img-element -- remote photo CDN */}
+          <img
+            src={PHOTOS.crew}
+            alt="A crew member working on a lawn"
+            loading="lazy"
+            className="aspect-[4/3] w-full rounded-md object-cover"
+          />
+          <div>
+            <Eyebrow>Why neighbors book us</Eyebrow>
+            <h2 className="mt-2 font-poster text-4xl text-ink sm:text-5xl">A yard that looks taken care of.</h2>
+            <p className="mt-4 text-ink-soft">
+              No chasing anyone down and no guessing on price. You see the cost first, your Guy confirms the time,
+              and you only pay once the work is done.
+            </p>
+            <ul className="mt-6 space-y-3 text-ink">
+              {[
+                { icon: HandCoins, text: "Price before you book" },
+                { icon: BadgeCheck, text: "Local Guys you can rate and review" },
+                { icon: Camera, text: "Photos of the finished job in the app" },
+              ].map((item) => (
+                <li key={item.text} className="flex items-center gap-3">
+                  <item.icon className="h-5 w-5 shrink-0 text-brand" aria-hidden="true" />
+                  {item.text}
+                </li>
+              ))}
+            </ul>
+            <LinkButton href={requestHref} size="lg" className="mt-8 h-13 px-7">
+              Book your first mow
               <ArrowRight className="h-5 w-5" aria-hidden="true" />
             </LinkButton>
           </div>
+        </div>
+      </section>
+
+      {/* ---------------- Final CTA: photo band ---------------- */}
+      <section className="photo-wash relative isolate overflow-hidden">
+        {/* eslint-disable-next-line @next/next/no-img-element -- remote photo CDN */}
+        <img
+          src={PHOTOS.rider}
+          alt=""
+          loading="lazy"
+          className="absolute inset-0 -z-10 h-full w-full object-cover"
+        />
+        <div className="relative z-10 mx-auto max-w-7xl px-4 py-24 sm:px-6 lg:px-8">
+          <h2 className="max-w-2xl font-poster text-5xl text-white sm:text-6xl">
+            Grass getting tall? <span className="text-brand">We got a guy.</span>
+          </h2>
+          <p className="mt-4 max-w-md text-[#d5dcd6]">
+            Book in a couple of minutes. You&rsquo;ll see the price before anything is booked.
+          </p>
+          <LinkButton href={requestHref} size="lg" className="mt-8 h-14 px-8 text-base">
+            Book a mow
+            <ArrowRight className="h-5 w-5" aria-hidden="true" />
+          </LinkButton>
         </div>
       </section>
     </>

@@ -155,7 +155,7 @@ export function DemoRequestForm() {
           <button
             type="button"
             onClick={() => setBooked(true)}
-            className="rounded-full bg-brand px-6 py-3 text-sm font-semibold text-on-brand shadow-[0_6px_24px_-8px_rgba(168,224,74,0.6)] hover:bg-brand-dark"
+            className="rounded-full bg-brand px-6 py-3 text-sm font-semibold text-on-brand hover:bg-brand-dark"
           >
             Request this mow
           </button>

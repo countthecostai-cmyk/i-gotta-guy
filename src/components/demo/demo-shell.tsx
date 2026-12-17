@@ -109,7 +109,7 @@ export function DemoShell({
               >
                 {active && (
                   <span
-                    className="absolute inset-x-6 top-0 h-0.5 rounded-full bg-brand shadow-[0_0_12px_rgba(168,224,74,0.8)]"
+                    className="absolute inset-x-6 top-0 h-0.5 rounded-full bg-brand"
                     aria-hidden="true"
                   />
                 )}

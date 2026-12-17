@@ -45,7 +45,7 @@ export default function DemoJobPage() {
                 className={cn(
                   "relative z-10 flex h-6 w-6 shrink-0 items-center justify-center rounded-full border-2",
                   s.done ? "border-brand bg-brand text-on-brand" : "border-line bg-paper",
-                  s.current && "shadow-[0_0_16px_rgba(168,224,74,0.7)]",
+                  s.current && "",
                 )}
               >
                 {s.done && <Check className="h-3.5 w-3.5" strokeWidth={3} aria-hidden="true" />}

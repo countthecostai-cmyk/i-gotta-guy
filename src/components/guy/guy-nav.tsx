@@ -65,7 +65,7 @@ export function GuyMobileNav({ items }: { items: GuyNavItem[] }) {
               )}
             >
               {active && (
-                <span className="absolute inset-x-4 top-0 h-0.5 rounded-full bg-brand shadow-[0_0_12px_rgba(168,224,74,0.8)]" aria-hidden="true" />
+                <span className="absolute inset-x-4 top-0 h-0.5 rounded-full bg-brand" aria-hidden="true" />
               )}
               {(() => { const Icon = ICONS[item.icon]; return <Icon className="h-5 w-5" />; })()}
               {item.label}

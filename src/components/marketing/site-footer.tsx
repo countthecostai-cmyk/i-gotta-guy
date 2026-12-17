@@ -26,7 +26,7 @@ const FOOTER_LINKS: { heading: string; links: { href: string; label: string }[] 
 
 export function SiteFooter() {
   return (
-    <footer className="border-t border-line bg-[#050906]">
+    <footer className="border-t border-line bg-[#0b0e0c]">
       <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
         <div className="grid grid-cols-2 gap-8 sm:grid-cols-4">
           <div className="col-span-2 sm:col-span-1">

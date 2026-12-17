@@ -10,7 +10,7 @@ export function PhonePreview({ className }: { className?: string }) {
   return (
     <div
       className={cn(
-        "relative mx-auto w-[280px] rounded-[2.6rem] border border-white/10 bg-[#050806] p-3 shadow-[0_40px_120px_-30px_rgba(168,224,74,0.45)]",
+        "relative mx-auto w-[280px] rounded-[2.6rem] border border-white/10 bg-[#0b0e0c] p-3",
         className,
       )}
       aria-label="Example of the I Gotta Guy app on a phone"
@@ -29,7 +29,7 @@ export function PhonePreview({ className }: { className?: string }) {
         </div>
 
         <div className="space-y-3 px-4 pb-5">
-          <div className="rounded-2xl bg-gradient-to-br from-[#1d3a1c] to-[#0f1811] p-4 ring-1 ring-brand/20">
+          <div className="rounded-2xl bg-paper-raised p-4 ring-1 ring-brand/20">
             <p className="text-[10px] font-semibold uppercase tracking-wider text-brand">Your job</p>
             <p className="mt-1 font-poster text-2xl font-extrabold text-ink">Lawn Mowing</p>
             <p className="flex items-center gap-1 text-[11px] text-ink-soft">

@@ -23,18 +23,18 @@ const config: CapacitorConfig = {
   // Home screen name (the App Store listing is "I Gotta Guy CC").
   appName: 'I Gotta Guy',
   webDir: 'www',
-  backgroundColor: '#070c08',
+  backgroundColor: '#0f1311',
   ios: {
     // Screens handle the notch and home bar themselves (viewport-fit=cover).
     contentInset: 'never',
-    backgroundColor: '#070c08',
+    backgroundColor: '#0f1311',
     // Swipe from the left edge to go back, like other iPhone apps.
     allowsBackForwardNavigationGestures: true,
   },
   plugins: {
     SplashScreen: {
       launchAutoHide: false,
-      backgroundColor: '#070c08',
+      backgroundColor: '#0f1311',
       showSpinner: false,
     },
     Keyboard: {

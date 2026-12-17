@@ -33,7 +33,7 @@ const pbxPath = path.join(mobileDir, 'ios/App/App.xcodeproj/project.pbxproj');
 const catalog = path.join(iosApp, 'Assets.xcassets');
 const badgePng = path.join(repoRoot, 'public/brand/igg-badge-1024.png');
 const appIconPng = path.join(repoRoot, 'public/brand/igg-app-icon-1024.png');
-const BG = '#070c08';
+const BG = '#0f1311';
 
 const USAGE = {
   NSCameraUsageDescription:

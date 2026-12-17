@@ -6,7 +6,7 @@ import { APP_URL } from "./config";
 export function openExternal(href: string) {
   const url = /^https?:/i.test(href) ? href : `${APP_URL}${href.startsWith("/") ? "" : "/"}${href}`;
   if (Capacitor.isNativePlatform()) {
-    void Browser.open({ url, presentationStyle: "popover", toolbarColor: "#070c08" });
+    void Browser.open({ url, presentationStyle: "popover", toolbarColor: "#0f1311" });
   } else {
     window.open(url, "_blank", "noopener");
   }

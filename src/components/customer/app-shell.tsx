@@ -90,7 +90,7 @@ export function AppShell({
                 )}
               >
                 {active && (
-                  <span className="absolute inset-x-6 top-0 h-0.5 rounded-full bg-brand shadow-[0_0_12px_rgba(168,224,74,0.8)]" aria-hidden="true" />
+                  <span className="absolute inset-x-6 top-0 h-0.5 rounded-full bg-brand" aria-hidden="true" />
                 )}
                 <Icon className="h-5 w-5" strokeWidth={active ? 2.5 : 2} />
                 {item.label}
